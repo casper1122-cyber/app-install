@@ -1,7 +1,7 @@
 {
-  "name": "Casper資產配置",
-  "short_name": "Casper資產配置",
-  "description": "Casper資產配置 App",
+  "name": "SOKRISM",
+  "short_name": "SOKRISM",
+  "description": "SOKRISM App",
   "lang": "zh-Hant",
   "start_url": "./start.html",
   "scope": "./",
