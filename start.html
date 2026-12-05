@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
+<link rel="preload" href="lamp/poster.jpg" as="image">
 <title>SOKRISM</title>
 <style>
   :root { --brand: #1f5a3f; --ink: #17241d; --muted: #6b7a71; --bg: #eef2ee; --card: #fff; --hl: #ffcc00; }
@@ -59,8 +60,26 @@
   function enter() {
     try { localStorage.setItem(KEY, "1"); } catch (e) {}
     if (embed) { try { parent.postMessage({ src: "zichan-guide", type: "done" }, "*"); } catch (e) {} return; }
-    document.getElementById("go").style.display = "flex";
-    location.replace(android ? "go.html" + (location.search.indexOf("c=") >= 0 ? location.search.replace(/[?&]guide=1/, "") : "") : APP);
+    if (android) { document.getElementById("go").style.display = "flex"; location.replace("go.html" + (location.search.indexOf("c=") >= 0 ? location.search.replace(/[?&]guide=1/, "") : "")); return; }
+    goApp(APP);
+  }
+  // iPhone 開 App：Google 那邊要 3–8 秒才回應，這段時間停在這一頁。先放好陶燈油畫（同 App 開啟畫面 lamp/lamp.js）再跳，
+  // 不然畫還沒下載完就開始跳轉，iPhone 會停掉下載 → 只剩黑底（使用者 2026-12-05）。最多多等 0.7 秒，不為了畫面拖慢開啟。
+  function goApp(url) {
+    var g = document.getElementById("go"); g.style.display = "flex";
+    var went = false, go = function () { if (went) return; went = true; location.replace(url); };
+    // 燈的畫格要「全部下載好」才掛動畫燈：跳轉一開始，iPhone 會停掉還沒下載完的圖（燈會畫成破圖）。
+    // 畫格和油畫一起預載（同網址，掛燈時直接用快取）；0.7 秒內沒到齊就不掛動畫燈，只用 #go 的油畫（poster 已在 <head> 預載）。
+    var F = ["poster.jpg", "dust.png", "smoke.png"], k;
+    for (k = 0; k < 6; k++) F.push("base_" + k + ".jpg");
+    for (k = 0; k < 12; k++) F.push("flame_" + k + ".png");
+    var need = F.length + 1, bad = false, L = null;
+    var lamp = function () { if (went || L || bad || need > 0 || !window.KLamp) return; try { L = KLamp.mount(document.body); L.status("開啟中…"); } catch (e) {} };
+    var one = function () { if (--need === 0) { lamp(); go(); } };
+    F.forEach(function (f) { var im = new Image(); im.onload = one; im.onerror = function () { bad = true; one(); }; im.src = "lamp/" + f; });
+    var s = document.createElement("script");
+    s.onload = one; s.onerror = function () { bad = true; one(); }; s.src = "lamp/lamp.js"; document.head.appendChild(s);
+    setTimeout(go, 700);
   }
   if (!guide && seen()) { document.getElementById("go").style.display = "flex"; enter(); }
 
