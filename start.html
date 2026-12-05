@@ -3,52 +3,141 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f5a3f">
+<meta name="theme-color" content="#070302">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="preload" href="lamp/poster.jpg" as="image">
 <title>SOKRISM</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
-  :root { --brand: #1f5a3f; --ink: #17241d; --muted: #6b7a71; --bg: #eef2ee; --card: #fff; --hl: #ffcc00; }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
-  body { min-height: 100vh; display: flex; flex-direction: column; padding: calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
-  #go { position: fixed; inset: 0; background: #140C07 url("lamp/poster.jpg") center/cover; color: #F3EADD; text-shadow: 0 1px 10px rgba(0,0,0,.8); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font-size: 16px; }
-  #go img { display: none; }   /* 開啟中＝陶燈油畫（同 go.html 開啟畫面），不放圖示 */
-  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .dots { display: flex; gap: 6px; } .dots i { width: 9px; height: 9px; border-radius: 50%; background: #c9d3cc; } .dots i.on { background: var(--brand); width: 24px; border-radius: 6px; }
-  .skip { background: none; border: 0; color: var(--muted); font-size: 15px; padding: 6px; }
-  .box { flex: 1; background: var(--card); border-radius: 22px; padding: 20px 18px; box-shadow: 0 4px 18px rgba(0,0,0,.06); display: flex; flex-direction: column; max-width: 520px; width: 100%; margin: 0 auto; }
-  h1 { font-size: 25px; line-height: 1.35; margin: 4px 0 10px; text-align: center; }
-  .say { font-size: 18px; line-height: 1.65; text-align: center; color: #333; margin: 0 0 14px; } .say b { color: #0a6b3d; }
-  .mock { position: relative; background: #f2f2f7; border-radius: 16px; padding: 14px; margin: 0 0 12px; font-size: 14px; color: #333; }
-  .gw { background: #fff; border-radius: 12px; padding: 12px; }
-  .g { color: #777; font-size: 12px; }
-  .hl { font-weight: 700; background: #fff7c2; border-radius: 8px; box-shadow: 0 0 0 3px var(--hl); padding: 2px 6px; }
-  .lk { color: #1a73e8; } .gb { display: inline-block; background: #1a73e8; color: #fff; border-radius: 16px; padding: 5px 14px; }
-  .arrow { position: absolute; font-size: 42px; line-height: 1; animation: b 1s ease-in-out infinite; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); pointer-events: none; }
-  @keyframes b { 0%,100% { transform: translateY(0) } 50% { transform: translateY(9px) } }
-  .feat { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .feat div { background: #fff; border-radius: 14px; padding: 12px; font-size: 15px; line-height: 1.5; } .feat b { display: block; font-size: 17px; margin-bottom: 2px; }
-  .tip { background: #fff7e0; border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.6; color: #6b5300; margin-top: 4px; }
-  .nav { display: flex; gap: 10px; margin-top: auto; padding-top: 12px; }
-  .nav button { flex: 1; padding: 17px 10px; border: 0; border-radius: 16px; font-size: 19px; font-weight: 800; font-family: inherit; }
-  .p { background: var(--brand); color: #fff; } .s { background: #e6ebe7; color: #333; flex: 0 0 32% !important; }
-  video { width: 100%; border-radius: 14px; background: #000; margin-bottom: 12px; }
-  .row { display: flex; gap: 10px; align-items: center; padding: 8px; }
-  .ck { display: flex; gap: 10px; align-items: flex-start; background: #fff; border-radius: 12px; padding: 12px; margin-bottom: 8px; font-size: 16px; line-height: 1.55; }
-  .ck input { width: 26px; height: 26px; flex: 0 0 26px; margin: 0; accent-color: var(--brand); }
-  .ck.on { box-shadow: 0 0 0 2px #2e8b57; }
-  .nav button:disabled { opacity: .45; }
+
+.scr.oil{background:#070302;color:#EADCC4;display:flex;flex-direction:column;overflow:hidden;font-family:"Chiron Hei HK","Microsoft JhengHei",sans-serif}
+.scr.oil>*{position:relative;z-index:3}
+.scr.oil .obg,.reveal .obg{position:absolute;inset:0;z-index:0}
+.obg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.omask{position:absolute!important;z-index:1!important;left:0;top:0;width:1600px;height:1600px;margin:-800px 0 0 -800px;pointer-events:none;will-change:transform;
+ background:radial-gradient(circle at 50% 50%,#ffb45a2e 0,#ffb45a10 calc(var(--r)*.35),#0a0402a0 calc(var(--r)*.7),#060201f2 var(--r),#050201fa 800px)}
+.scr.oil.dawn::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:screen;opacity:.55;background:radial-gradient(90% 60% at 100% 0%,#F6E7CFaa,#F6E7CF33 40%,transparent 70%)}
+.scr.oil .status{color:#a89070}
+.oh{display:flex;justify-content:space-between;align-items:center;padding:4px 18px 0;min-height:40px}
+.oskip{color:#cdb79a;font-size:15px;font-weight:800;text-decoration:none;padding:10px 4px}
+.scr.oil main{flex:1;overflow:auto;padding:8px 24px 8px;display:flex;flex-direction:column;scrollbar-width:none}
+.of{padding:10px 24px 26px}
+.flame{position:absolute!important;z-index:4!important;left:0;top:0;width:34px;height:68px;margin:-60px 0 0 -17px;pointer-events:none;will-change:transform;transition:transform 1.6s cubic-bezier(.45,.05,.3,1)}
+.flame img{position:absolute;inset:0;width:100%;height:100%}
+.wick{position:absolute;left:50%;bottom:2px;width:4px;height:6px;margin-left:-2px;border-radius:2px;background:#2a1408}
+.ot{font-size:27px;font-weight:900;line-height:1.3;margin:6px 0 6px;color:#F3E6D0;text-shadow:0 2px 10px #000c}
+.os{font-size:16px;line-height:1.65;color:#D4C1A3;margin:0 0 12px;text-shadow:0 1px 6px #000c}
+.oq{font-size:14px;font-weight:800;color:#C99A5E;margin:12px 0 0;letter-spacing:.04em}
+.onote{font-size:14px;line-height:1.6;color:#b9a284;margin:10px 0}
+.btn{display:block;margin:12px 0 6px;padding:15px 18px;border-radius:14px;text-align:center;font-size:17px;font-weight:900;color:#2a1408;text-decoration:none;
+ background:url(onboard/oil3-ov.jpg) center/180px,linear-gradient(#F0B866,#C77A35);background-blend-mode:soft-light,normal;box-shadow:0 0 22px #E9A04A55,inset 0 1px 0 #fff6}
+.btn.ghost{background:none;box-shadow:none;color:#E6CDA6;border:1.5px solid #E6CDA655;padding:12px 18px;font-size:15px}
+.later{display:block;text-align:center;color:#b9a284;font-size:14px;text-decoration:none;margin-top:6px}
+.otabs{display:flex;gap:6px;margin:4px 0 14px;padding:4px;border-radius:14px;background:#00000066;box-shadow:inset 0 1px 4px #000c}
+.otabs a{flex:1;text-align:center;padding:9px 0;border-radius:10px;font-size:14px;font-weight:800;color:#a89070;text-decoration:none}
+.otabs a.sel{color:#2a1408;background:linear-gradient(#E9B46C,#C98A45)}
+.appc{display:flex;align-items:center;gap:14px;margin:4px 0}
+.appi{flex:none;display:block;width:62px;height:62px;border-radius:15px;object-fit:cover;box-shadow:0 0 0 1px #E9B46C33,0 4px 14px #000c,0 0 22px #E9A04A33}
+.appi svg{width:34px;height:34px}
+.appc b{display:block;font-size:18px;letter-spacing:.08em;color:#F3E6D0}.appc small{display:block;font-size:13px;color:#b9a284;margin-top:2px}
+.spine{list-style:none;margin:8px 0 6px;padding:0;position:relative}
+.spine::before{content:"";position:absolute;left:14px;top:16px;bottom:16px;width:2px;background:linear-gradient(#E9B46C55,#E9B46C10)}
+.spine li{display:flex;gap:14px;align-items:flex-start;padding:8px 0;font-size:15px;line-height:1.55;color:#7d6a55;transition:color 1.2s}
+.spine li b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:900;color:#7d6a55;background:#140a05;box-shadow:0 0 0 1px #E9B46C33;transition:all 1.2s}
+.spine li.lit{color:#EADCC4}.spine li.lit b{color:#2a1408;background:#E9B46C;box-shadow:0 0 14px #E9A04A88}
+.spine li.here{color:#FFF1DA}
+.odet{margin:6px 0;border-top:1px solid #E9B46C22}
+.odet summary{list-style:none;cursor:pointer;padding:12px 0;font-size:15px;font-weight:800;color:#d8c09c}
+.odet summary::-webkit-details-marker{display:none}.odet summary::after{content:"＋";float:right;color:#E9B46C}
+.odet .inside{padding:0 0 10px}
+.mini{margin:0;padding-left:20px;font-size:14px;line-height:1.65;color:#cdb79a}
+.pact{display:flex;flex-direction:column;margin-top:6px}
+.pact>div{display:flex;gap:14px;align-items:flex-start;padding:16px 0;opacity:.45;transition:opacity 1.2s;background:linear-gradient(90deg,transparent,#E9B46C33,transparent) bottom/100% 1px no-repeat}
+.pact>div.lit{opacity:1}
+.pact i{flex:none;color:#E9B46C;margin-top:2px}.pact i svg{width:26px;height:26px}
+.pact b{display:block;font-size:17px;font-weight:900;color:#F3E6D0;line-height:1.4}.pact small{display:block;font-size:14px;color:#CDB79A;line-height:1.55;margin-top:3px}
+.vis{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:210px}
+.pdots{display:flex;gap:8px;justify-content:center;margin:10px 0 2px}
+.pdots i{width:8px;height:8px;border-radius:50%;background:#E9B46C44}.pdots i.on{width:22px;border-radius:4px;background:#E9B46C}
+.vq{width:100%;box-sizing:border-box;padding:16px 18px;border-radius:14px;background:#00000088;box-shadow:inset 0 2px 6px #000,0 0 0 1px #E9B46C33;font-size:22px;font-weight:800;color:#F3E6D0}
+.vchips{display:flex;gap:8px;margin-top:14px}.vchips i{font-style:normal;padding:6px 12px;border-radius:99px;font-size:14px;font-weight:800;color:#2a1408;background:#E9B46C}
+.vstk{display:flex;flex-direction:column-reverse;gap:3px;width:96px;height:190px}
+.vstk i{border-radius:6px;background:url(texture-v18/oil-ov.jpg) center/160px,var(--c);background-blend-mode:soft-light;box-shadow:0 4px 12px #000a}
+.vtot{font-size:24px;font-weight:900;color:#F3E6D0;margin:12px 0 0;font-variant-numeric:tabular-nums}
+.vbar{display:flex;gap:18px;align-items:flex-end;height:180px}
+.vbar span{display:flex;flex-direction:column;align-items:center;gap:4px}.vbar i{width:44px;border-radius:6px 6px 3px 3px;background:url(texture-v18/oil-ov.jpg) center/160px,var(--c);background-blend-mode:soft-light;box-shadow:0 4px 12px #000a}
+.vbar b{font-size:16px;color:#F3E6D0}.vbar small{font-size:13px;color:#CDB79A}
+.vrate{width:100%}.vrate .rb i{background:#E9B46C26}.vrate .rb i.on{background:#E9B46C;box-shadow:0 0 12px #E9A04A99}.vrate .rends{color:#CDB79A;font-size:13px}
+.olist{display:flex;flex-direction:column;margin-top:4px}
+.olist>a,.olist>div{display:flex;align-items:center;gap:14px;padding:13px 2px;text-decoration:none;color:#cdb79a;background:linear-gradient(90deg,transparent,#E9B46C26,transparent) bottom/100% 1px no-repeat}
+.olist i{flex:none;color:#b08a5a}.olist i svg{width:24px;height:24px}
+.olist span{flex:1}.olist b{display:block;font-size:16px;color:#E6D5BB}.olist small{display:block;font-size:13px;color:#a89070;margin-top:2px}
+.olist em{font-style:normal;color:#7d6a55}.olist em svg{width:18px;height:18px;transform:scaleX(-1)}
+.olist .first b{color:#FFF1DA}.olist .first i{color:#E9B46C}
+.olist.done em{color:#F3E6D0;font-weight:900;font-variant-numeric:tabular-nums}
+.obig{font-size:40px;font-weight:900;color:#F5D59C;margin:2px 0 8px;font-variant-numeric:tabular-nums;text-shadow:0 0 18px #E9A04A66}
+.stepmap{display:flex;gap:4px;margin:2px 0 6px}
+.stepmap span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 6px;border-radius:8px;background:#00000055;color:#7d6a55}
+.stepmap span.on{background:linear-gradient(#E9B46C33,#E9B46C14);color:#F3D7A6;box-shadow:inset 0 -2px 0 #E9B46C}
+.stepmap svg{width:20px;height:20px}.stepmap small{font-size:12px;font-weight:800}
+.nin{margin:12px 0 6px}.nin label{display:block;font-size:14px;font-weight:800;color:#CDB79A}
+.nin input{width:100%;box-sizing:border-box;margin:6px 0;padding:10px 14px;border:0;border-radius:12px;background:#000000aa;box-shadow:inset 0 2px 6px #000,0 0 0 1px #E9B46C44;
+ font:900 40px/1.2 "Chiron Hei HK","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums;color:#EBC27C}
+.nin small{font-size:14px;color:#CDB79A}
+.nadd{color:#E6CDA6;font-size:15px;font-weight:800;text-decoration:none;margin-top:6px}
+.reveal{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden;
+ -webkit-mask:radial-gradient(circle at 70% 88%,transparent 0,transparent var(--h),#000 calc(var(--h) + 90px));mask:radial-gradient(circle at 70% 88%,transparent 0,transparent var(--h),#000 calc(var(--h) + 90px));
+ --h:0px;animation:reveal 5s ease-in-out infinite}
+.rhole{position:absolute;inset:0;background:radial-gradient(circle at 70% 88%,#ffb45a55,transparent 60%)}
+@property --h{syntax:"<length>";inherits:false;initial-value:0px}
+@keyframes reveal{0%,12%{--h:0px;opacity:1}62%{--h:900px;opacity:1}80%,100%{--h:900px;opacity:0}}
+.gring{position:absolute;z-index:21;border-radius:14px;pointer-events:none;transition:all 1.4s cubic-bezier(.45,.05,.3,1);
+ box-shadow:0 0 0 2px #F5C27A,0 0 26px 6px #E9A04A88,0 0 0 9999px #0a0402c8}
+.flame.g{z-index:23!important}
+.gtip{position:absolute;z-index:22;left:18px;right:18px;bottom:112px;margin:0;background:#140a05ee;color:#EADCC4;border-radius:16px;padding:14px 16px;box-shadow:0 0 0 1px #E9B46C44,0 10px 30px #000}
+.gtip small{color:#C99A5E;font-size:13px;font-weight:800}.gtip strong{display:block;font-size:20px;color:#F3E6D0;margin-top:2px}
+.gtip p{font-size:15px;line-height:1.6;margin:6px 0 10px;color:#D4C1A3}
+.gbar{display:flex;justify-content:space-between;align-items:center}.gbar a{font-size:15px;font-weight:800;color:#b9a284;text-decoration:none}
+.gbar .gn{color:#2a1408;background:linear-gradient(#F0B866,#C77A35);padding:9px 18px;border-radius:10px}
+.scr.ld{background:#070302;color:#EADCC4;display:flex;flex-direction:column;overflow:hidden;font-family:"Chiron Hei HK","Microsoft JhengHei",sans-serif}
+.scr.ld>*{position:relative;z-index:3}.scr.ld .obg{position:absolute;inset:0;z-index:0}.scr.ld .status{color:#a89070}
+.lflame{position:absolute;left:80.9%;top:22.1%;width:14.15%;height:13%}.lflame img{position:absolute;inset:0;width:100%;height:100%}
+.lflame.dim{opacity:.5}
+.lstat{position:absolute!important;left:0;right:0;bottom:78px;margin:0;text-align:center;font-size:13px;letter-spacing:.12em;color:#cdb79a;text-shadow:0 1px 6px #000}
+.lword{position:absolute!important;left:0;right:0;bottom:40px;margin:0;text-align:center;font-size:15px;letter-spacing:.42em;color:#E9B46C99;font-weight:800}
+.scr.ld main{flex:1;display:flex;align-items:center;padding:0 22px}
+.anc{width:100%;padding:22px 22px 14px;border-radius:18px;background:linear-gradient(#1a0d06ee,#0d0603f2);box-shadow:0 0 0 1px #E9B46C44,0 0 40px #E9A04A22,0 18px 40px #000}
+.anv{font-size:13px;font-weight:800;color:#C99A5E;letter-spacing:.04em}
+.anl{list-style:none;margin:8px 0 4px;padding:0}.anl li{padding:11px 0;background:linear-gradient(90deg,transparent,#E9B46C33,transparent) bottom/100% 1px no-repeat}
+.anl b{display:block;font-size:16px;color:#F3E6D0}.anl span{display:block;font-size:14px;line-height:1.55;color:#CDB79A;margin-top:2px}
+.tveil{position:absolute;inset:0;z-index:70;pointer-events:none;background:radial-gradient(120% 70% at 85% 0%,#2a150ae6,#0a0503eb 55%,#050201f2)}
+.tring{position:absolute;z-index:71;border-radius:14px;pointer-events:none;box-shadow:0 0 0 1.5px #F5C27Acc,0 0 24px 4px #E9A04A66}
+.flame.t{z-index:73!important}
+.tskip{position:absolute;z-index:76;top:34px;right:12px;min-height:44px;padding:0 12px;color:#EADCC4;font-size:15px;font-weight:800;background:#00000066;border-radius:22px}
+.ttip{position:absolute;z-index:74;left:18px;right:18px;margin:0;background:#140a05f2;color:#EADCC4;border-radius:16px;padding:14px 16px;box-shadow:0 0 0 1px #E9B46C44,0 10px 30px #000}
+.ttip small{color:#C99A5E;font-size:13px;font-weight:800}.ttip strong{display:block;font-size:20px;color:#F3E6D0;margin-top:2px}
+.ttip p{font-size:15px;line-height:1.6;margin:6px 0 8px;color:#D4C1A3}
+.tbar{display:flex;justify-content:space-between;align-items:center}.tbar a{font-size:15px;font-weight:800;color:#b9a284}
+.tbar .tn{color:#2a1408;background:linear-gradient(#F0B866,#C77A35);padding:0 20px;border-radius:10px}
+.tlist{position:absolute;z-index:74;left:22px;right:22px;top:50%;transform:translateY(-50%);padding:20px 20px 12px;border-radius:18px;background:#140a05f2;color:#EADCC4;box-shadow:0 0 0 1px #E9B46C44,0 18px 40px #000}
+.tlist>small{color:#C99A5E;font-size:13px;font-weight:800}.tlist h2{margin:2px 0 8px;font-size:22px;color:#F3E6D0}
+.tlist ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:2px 12px}
+.tlist li{display:flex;align-items:center;gap:8px;padding:8px 0;font-size:15px;font-weight:800;color:#E6D5BB}.tlist li i{color:#E9B46C}.tlist li svg{width:20px;height:20px}
+.tlist p{font-size:13px;color:#b9a284;margin:8px 0 0}
+.hv{margin:6px 0 4px}.hv h2{display:flex;align-items:baseline;gap:10px}.hv h2 small{font-family:"Chiron Hei HK","Microsoft JhengHei",sans-serif}
+.hv ul,.hvl{margin:0;padding-left:20px;font-size:14px;line-height:1.75}
+@media (prefers-reduced-motion:reduce){.flame,.gring{transition:none}.reveal{animation:none;opacity:0}}
+.scr.oil .ot .tic{display:inline-flex;vertical-align:-4px;margin-right:9px;color:#E9B46C}.scr.oil .ot .tic svg{width:26px;height:26px}.scr.oil .spine .sic{display:inline-flex;vertical-align:-3px;margin-right:7px;color:#E9B46C;opacity:.9}.scr.oil .spine .sic svg{width:17px;height:17px}.scr.oil .vchips .cic{display:inline-flex;vertical-align:-2px;margin-right:5px;font-style:normal}.scr.oil .vchips .cic svg{width:14px;height:14px}.scr.oil .okp svg{width:15px;height:15px;vertical-align:-2px;margin-right:5px}.scr.oil .ock .lic{flex:none;display:inline-flex;color:#E9B46C;margin-top:2px;font-style:normal}.scr.oil .ock .lic svg{width:18px;height:18px}.scr.oil .onote.nic{display:flex;gap:8px;align-items:flex-start}.scr.oil .onote.nic .sic{flex:none;display:inline-flex;color:#E9B46C;margin-top:2px}.scr.oil .onote.nic .sic svg{width:16px;height:16px}.scr.oil .onote.warn .sic{color:#E8A88A}.scr.oil .okp{display:inline-block;margin-top:10px;padding:7px 16px;border-radius:999px;background:#F3EADD;color:#1F1610;font-weight:800;font-size:14px}.scr.oil .ock{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}.scr.oil .ock label{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:12px;background:rgba(20,12,7,.62);box-shadow:inset 0 0 0 1px rgba(243,234,221,.16);color:#F3EADD;font-size:14.5px;line-height:1.5}.scr.oil .ock label.on{box-shadow:inset 0 0 0 1.5px #D9B56A}.scr.oil .ock input{width:22px;height:22px;flex:0 0 22px;margin:1px 0 0;accent-color:#D9B56A}.scr.oil .ock small{display:block;margin-top:3px;color:#CDBBA0;font-size:12.5px;line-height:1.45}.scr.oil .ock .olk{display:inline-block;margin-top:4px;color:#E9C77F;font-weight:800;font-size:13px;text-decoration:none}.scr.oil .onote.cnt{text-align:center}.scr.oil .onote.warn{color:#E8A88A}.scr.oil .btn.dis{opacity:.5;pointer-events:none}.scr.oil .gsc{margin:8px 0 6px;padding:13px 14px;border-radius:14px;background:#F6F1E7;color:#2C211A;font-size:13.5px;line-height:1.5;box-shadow:0 14px 30px -18px rgba(0,0,0,.9)}.scr.oil .gsc .gt{margin:0 0 2px;font-weight:800;font-size:14.5px}.scr.oil .gsc .gs{margin:2px 0 8px;color:#6E6156;font-size:12.5px}.scr.oil .gsc .hl{box-shadow:0 0 0 2.5px #D9A441,0 0 18px 2px rgba(233,180,80,.55);border-radius:10px}.scr.oil .gsc .gac{display:flex;gap:10px;align-items:center;padding:8px;margin-top:6px}.scr.oil .gsc .gac i{width:28px;height:28px;border-radius:50%;background:#6E6156;color:#F6F1E7;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px}.scr.oil .gsc .gac small{display:block;color:#6E6156;font-size:12px}.scr.oil .gsc .dim{opacity:.6}.scr.oil .gsc .grow{display:flex;justify-content:space-between;align-items:center;margin:4px 0}.scr.oil .gsc .grow.r{justify-content:flex-end;margin-top:8px}.scr.oil .gsc .glk{color:#2F5E9E;padding:2px 6px}.scr.oil .gsc .glk.u{text-decoration:underline}.scr.oil .gsc .gbtn{display:inline-block;padding:5px 14px;border-radius:16px;background:#5B6B7C;color:#fff;font-size:12.5px}.scr.oil .gsc .gbtn.p{padding:6px 18px}.scr.oil .gsc .gck{padding:4px 8px;margin:2px 0}html,body{margin:0;height:100%;background:#070302}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}.scr.oil{position:fixed;inset:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}.scr.oil .oh{padding-top:calc(4px + env(safe-area-inset-top))}.scr.oil main{max-width:520px;width:100%;margin:0 auto}.scr.oil .of{max-width:520px;width:100%;margin:0 auto;padding-bottom:calc(18px + env(safe-area-inset-bottom))}.scr.oil button.btn{width:100%;border:0;font-family:inherit;cursor:pointer}.scr.oil button.btn.ghost{border:1.5px solid #E6CDA655}.scr.oil button.btn:disabled{opacity:.5;cursor:default}.scr.oil button.oskip{background:none;border:0;font-family:inherit;cursor:pointer}.scr.oil .ock label{cursor:pointer}#go{position:fixed;inset:0;z-index:50;background:#140C07 url('lamp/poster.jpg') center/cover;color:#F3EADD;text-shadow:0 1px 10px rgba(0,0,0,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px}
 </style>
 </head>
 <body>
 <!-- 開場教學：第一次從主畫面打開 App 時先看這幾頁（Google 會問的 3 個畫面、App 怎麼用），看完才去登入。
-     之後打開就直接進 App。網址加 ?guide=1 可以再看一次（App 裡右上角的 ❓）。 -->
+     之後打開就直接進 App。網址加 ?guide=1 可以再看一次（App 裡 更多 → 設定 → 說明和工具 → 使用教學）。 -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><symbol id="alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18zM12 7.5V13M12 16.4v.1"></path></symbol><symbol id="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v12l2 2H4zM10 21h4"></path></symbol><symbol id="book" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="checkbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 12.5l2.7 2.7L16 9.5"></path></symbol><symbol id="coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v12M9.500 10h5"></path></symbol><symbol id="done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18zM8 12.5l2.7 2.7L16 9.5"></path></symbol><symbol id="door" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M4 21h16M14.5 12v.1"></path></symbol><symbol id="food" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12a2 2 0 0 0 2 2v12M10 3v12M8 3v12M17 3c-2 2-2 6 0 8v12"></path></symbol><symbol id="gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 3l1.5 2.5h3L18 8l-1 2.5M12 21l-1.5-2.5h-3L6 16l1-2.5M3 12l2.5-1.5v-3M21 12l-2.5 1.5v3"></path></symbol><symbol id="help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 16.6v.1"></path></symbol><symbol id="key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V9h9v12H7.500v-3.500h2.500M14 9h7v12"></path></symbol><symbol id="lamp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.500 13.500c0-1.500 3-2.500 8-2.500h3.500c2.500 0 4.500.8 6 1.800-1 2.800-4.500 4.700-9.500 4.700-4.500 0-8-1.500-8-4zM6.500 10.700c1-.5 2.500-.7 4.500-.7M2 12a2.200 2.200 0 1 1 0-1.500M20.500 12.500c-1.600-1.500-2-3-.7-5 1.800 1.200 2.400 3 .7 5z"></path></symbol><symbol id="lifebuoy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18zM12 8a4 4 0 1 0 0 8a4 4 0 1 0 0 -8zM5.6 5.6l3.6 3.6M18.4 5.6l-3.6 3.6M5.6 18.4l3.6-3.6M18.4 18.4l-3.6-3.6"></path></symbol><symbol id="mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM3.5 7l8.5 6.5L20.5 7"></path></symbol><symbol id="more" viewBox="0 0 24 24"><path d="M4 12h2M11 12h2M18 12h2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 4.5l4 4L8 20H4v-4zM13.5 6.5l4 4"></path></symbol><symbol id="person" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5a3.5 3.5 0 1 0 0 7.0a3.5 3.5 0 1 0 0 -7.0zM5 20c.8-4 3.5-6 7-6s6.2 2 7 6"></path></symbol><symbol id="pouch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 3c4 2 6 6 5 10-1 3-4 4-7 4s-6-1-7-4c-1-4 1-8 5-10zM10 12h4M12 12v5"></path></symbol><symbol id="save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1zM8 3v5h7V3M8 21v-6h8v6"></path></symbol><symbol id="shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"></path></symbol><symbol id="tablet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h3"></path></symbol><symbol id="vault" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v12c0 4-3 7-7 9-4-2-7-5-7-9V6zM9 12l2 2 4-4"></path></symbol><symbol id="warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 21.5 20h-19zM12 10v4.5M12 17.4v.1"></path></symbol></defs></svg>
 <div id="go" style="display:none" role="img" aria-label="一盞點亮的陶燈，油畫"><img src="icon-192.png" alt=""><div style="margin-top:62vh">開啟中…</div></div>
-<div class="top"><div class="dots" id="dots"></div><button class="skip" id="skip">跳過 ›</button></div>
-<div class="box"><div id="body"></div><div class="nav"><button class="s" id="prev">上一步</button><button class="p" id="next">下一步</button></div></div>
+<div class="scr oil" id="scr" style="--r:150px"><div class="obg" aria-hidden="true"><img alt=""><img alt="" hidden></div><div class="omask" aria-hidden="true"></div><header class="oh"><span></span><button type="button" class="oskip" id="skip">跳過</button></header><main id="body"></main><footer class="of"><button type="button" class="btn" id="next">下一步</button><button type="button" class="btn ghost" id="prev">上一步</button></footer><div class="flame" aria-hidden="true"><img data-src="onboard/flame_0.png" alt=""><img data-src="onboard/flame_1.png" alt="" hidden><img data-src="onboard/flame_2.png" alt="" hidden><img data-src="onboard/flame_3.png" alt="" hidden><img data-src="onboard/flame_4.png" alt="" hidden><img data-src="onboard/flame_5.png" alt="" hidden><img data-src="onboard/flame_6.png" alt="" hidden><img data-src="onboard/flame_7.png" alt="" hidden><img data-src="onboard/flame_8.png" alt="" hidden><img data-src="onboard/flame_9.png" alt="" hidden><img data-src="onboard/flame_10.png" alt="" hidden><img data-src="onboard/flame_11.png" alt="" hidden><i class="wick"></i></div></div>
 <script>
   var APP = "https://script.google.com/macros/s/AKfycbx042OQj64SXi_RAVY-joWC7rEnAxYhPX3q_NcZ9WcL_hSwpJ8OnnZY0_QjPscGULMq/exec";
   var VIDEO = ""; // 之後有錄好的示範影片（例如 intro.mp4 放在同一個資料夾），填檔名就會出現在第一頁
@@ -83,33 +172,7 @@
   }
   if (!guide && seen()) { document.getElementById("go").style.display = "flex"; enter(); }
 
-  var S = [
-    { t: "👋 歡迎使用", s: "這是幫你<b>記帳、看總資產</b>的 App。<br>先花 1 分鐘看怎麼用，<br>再登入你的 Google 帳號。",
-      m: (VIDEO ? '<video src="' + VIDEO + '" controls playsinline></video>' : "") +
-        '<div class="feat"><div><b>✏️ 記一筆</b>說一句「午餐 120 現金」就記好</div><div><b>💰 這週還能花</b>一打開就知道</div><div><b>📊 總資產</b>股票、存款、房子都算進去</div><div><b>❗ 要處理的事</b>該做什麼會提醒你</div></div>' },
-    { t: "✏️ 記帳很簡單", s: "按「<b>記一筆</b>」，打或<b>用講的</b>（按鍵盤上的 🎤）<br>說一句話，確認一下就記好了。",
-      m: '<div class="gw"><b style="font-size:16px">✏️ 這樣記對嗎？</b><div class="row" style="justify-content:space-between"><span>支出</span><b>$120</b></div><div class="row" style="justify-content:space-between"><span>分類</span><b>餐飲</b></div><div class="row" style="justify-content:space-between"><span>從哪裡付</span><b>現金</b></div><div style="text-align:right;margin-top:6px"><span class="hl" style="background:#1f5a3f;color:#fff;border-radius:12px;padding:8px 16px">✅ 記下來</span></div></div><div class="arrow" style="right:10%;bottom:-6px">👆</div>' },
-    { t: "🆘 不會用也沒關係", s: "右上角有 <b>🆘</b>，按一下就會通知幫你設定的人，<br>他看得到你卡在哪裡。",
-      m: '<div class="gw" style="display:flex;justify-content:flex-end;gap:8px;background:#1f5a3f"><span class="hl" style="background:#fff5f5;font-size:20px">🆘</span><span style="background:rgba(255,255,255,.2);border-radius:10px;padding:4px 10px;color:#fff">⚙️</span></div><div class="arrow" style="right:16%;top:58px">👆</div>' },
-    { t: "✅ 開始前先檢查", ck: 1, s: "下面 <b>4 項都打勾</b>才能繼續。<br>有一項不符合，先處理好再來，<br>就不會卡在半路。",
-      m: '<label class="ck"><input type="checkbox" data-ck><span>📧 我知道要用<b>哪一個 Gmail</b>，也已經<b>告訴管理員</b>（他要先把你加進名單）</span></label>' +
-        '<label class="ck"><input type="checkbox" data-ck><span>🔑 我記得這個 Gmail 的<b>密碼</b></span></label>' +
-        '<label class="ck"><input type="checkbox" data-ck><span>💾 這個 Gmail 的 <b>Google 空間還沒滿</b><br><a href="https://one.google.com/storage" target="_blank" rel="noopener" class="lk">👉 點這裡查空間</a><small class="g" style="display:block;margin-top:2px">看到「已使用 15 GB 中的 15 GB」或紅字就是滿了：先刪一些照片、影片，或換一個 Gmail</small></span></label>' +
-        '<label class="ck"><input type="checkbox" data-ck><span>☑️ 等一下 Google 問權限，我會<b>勾「全選」</b></span></label>' +
-        '<div class="g" id="ckMsg" style="text-align:center;margin-top:6px"></div>' },
-    { t: "接下來要登入 Google", s: "<b>只有第一次</b>會問，總共 3 個畫面。<br>下面一頁一頁教你怎麼按。",
-      m: '<div class="gw" style="font-size:17px;line-height:2.1;text-align:center">① 選你的帳號<br>② 點「進階」→「前往」<br>③ <span class="hl">勾「全選」</span>→「繼續」</div>' },
-    { t: "① 選你的 Google 帳號", s: "點<b>被邀請的那個帳號</b>。<br>（沒出現這個畫面就看下一頁）",
-      m: '<div class="gw"><div style="text-align:center;font-size:15px"><b>選擇帳戶</b><div class="g">以繼續使用「資產配置 App」</div></div><div class="hl" style="display:flex;gap:10px;align-items:center;margin-top:10px;padding:8px"><span style="width:30px;height:30px;border-radius:50%;background:#7b61ff;color:#fff;display:flex;align-items:center;justify-content:center">你</span><span>你的名字<br><small class="g">xxx@gmail.com</small></span></div></div><div class="arrow" style="right:8%;top:76px">👈</div>' },
-    { t: "② 點「進階」→「前往」", s: "看到「<b>Google 尚未驗證這個應用程式</b>」不用怕。<br>點左下角小字「<b>進階</b>」，<br>再點最下面「<b>前往…（不安全）</b>」。",
-      m: '<div class="gw"><b style="font-size:15px">⚠️ Google 尚未驗證這個應用程式</b><div class="g" style="margin:6px 0 10px">這個應用程式要求存取你 Google 帳戶中的機密資訊…</div><div style="display:flex;justify-content:space-between;align-items:center"><span class="hl lk">進階</span><span class="gb">返回安全頁面</span></div><div class="g" style="margin-top:10px">↓ 點完「進階」，下面會多一行</div><div style="margin-top:4px"><span class="hl lk" style="text-decoration:underline">前往 資產配置 App（不安全）</span></div></div><div class="arrow" style="left:28%;top:74px">👈</div><div class="arrow" style="right:4%;top:140px">👈</div>' +
-        '<div class="tip">💡 寫「不安全」只是因為這個 App 是私人做的、沒送 Google 審查。你的資料只存在<b>你自己的</b> Google 雲端硬碟，做 App 的人看不到。</div>' },
-    { t: "③ 勾「全選」→「繼續」", s: "<b>最重要的一步！</b><br>勾最上面的「<b>全選</b>」，每一項都要打勾，<br>再按右下角「<b>繼續</b>」。",
-      m: '<div class="gw"><b>資產配置 App 想要存取你的 Google 帳戶</b><div class="hl" style="margin:8px 0 6px;padding:6px 8px">☑️ 全選</div><div style="padding:3px 8px">☑️ 查看、編輯 Google 試算表</div><div style="padding:3px 8px">☑️ 以你的身分傳送電子郵件</div><div class="g" style="padding:3px 8px">☑️ …（每一項都要打勾）</div><div style="text-align:right;margin-top:8px"><span class="gb hl" style="background:#1a73e8;color:#fff">繼續</span></div></div><div class="arrow" style="right:8%;top:44px">👈</div><div class="arrow" style="right:24%;top:150px">👉</div>' +
-        '<div class="tip" style="background:#fdecea;color:#a61b1b">沒勾全選，App 會沒辦法幫你建立資料。萬一漏了，App 會跳出圖解教你補。</div>' },
-    { t: "準備好了！", s: "按下面的「<b>開始登入</b>」，<br>照剛剛的 ①②③ 按就好。<br>看到「<b>歡迎</b>」就按「<b>建立新的資產配置</b>」。",
-      m: '<div class="gw" style="text-align:center;font-size:16px;line-height:2">① 選帳號<br>② 進階 → 前往<br>③ <span class="hl">全選</span> → 繼續<br><span class="g">之後在 App 右上角按 ❓ 可以再看一次這些說明</span></div>' }
-  ];
+  var S = [{"h": "<h1 class=\"ot\"><i class=\"tic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#lamp\"/></svg></i>SOKRISM</h1><p class=\"os\">記帳、看總資產的 App。先看 1 分鐘怎麼用，再登入 Google 帳號。</p><div class=\"pact\" data-walk><div><i><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#pencil\"/></svg></i><span><b>記一筆</b><small>輸入一句「午餐 120 現金」就記好</small></span></div><div><i><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#coin\"/></svg></i><span><b>這週還能花</b><small>打開就看得到</small></span></div><div><i><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#vault\"/></svg></i><span><b>總資產</b><small>股票、存款、房子都算進去</small></span></div><div><i><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#bell\"/></svg></i><span><b>待處理</b><small>該做的事會提醒</small></span></div></div><div class=\"pdots\" role=\"img\" aria-label=\"第 1 頁，共 9 頁\"><i class=\"on\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i></div>", "bg": "story_icon", "a": "", "r": 151}, {"h": "<div class=\"vis\"><div class=\"vq\">午餐 120 現金</div><div class=\"vchips\"><i><em class=\"cic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#coin\"/></svg></em>支出 $120</i><i><em class=\"cic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#food\"/></svg></em>餐飲</i><i><em class=\"cic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#pouch\"/></svg></em>現金</i></div><div class=\"okp\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#done\"/></svg>記下來</div></div><h1 class=\"ot\"><i class=\"tic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#tablet\"/></svg></i>記帳</h1><p class=\"os\">首頁「今天」那一行右邊的「記一筆」，輸入或用講的（鍵盤上的麥克風），確認一次就記好。</p><div class=\"pdots\" role=\"img\" aria-label=\"第 2 頁，共 9 頁\"><i class=\"\"></i><i class=\"on\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i></div>", "bg": "story_1", "a": ".vis", "r": 193}, {"h": "<h1 class=\"ot\"><i class=\"tic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#lifebuoy\"/></svg></i>卡住的時候</h1><p class=\"os\">按「我卡住了」→「送出」，設定這個 App 的人會收到通知，看得到停在哪個畫面。</p><ol class=\"spine\" data-walk><li><b>1</b><span><i class=\"sic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#more\"/></svg></i>底部「更多」</span></li><li><b>2</b><span><i class=\"sic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#gear\"/></svg></i>「設定」</span></li><li><b>3</b><span><i class=\"sic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#help\"/></svg></i>「說明和工具」</span></li><li><b>4</b><span><i class=\"sic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#lifebuoy\"/></svg></i>「我卡住了」</span></li></ol><div class=\"pdots\" role=\"img\" aria-label=\"第 3 頁，共 9 頁\"><i class=\"\"></i><i class=\"\"></i><i class=\"on\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i></div>", "bg": "story_2", "a": "", "r": 214}, {"h": "<h1 class=\"ot\"><i class=\"tic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#checkbox\"/></svg></i>開始前檢查</h1><p class=\"os\">4 項都打勾才能繼續；有一項不符合，先處理好再來，就不會卡在半路。</p><div class=\"ock\" data-walk><label><input type=\"checkbox\" data-ck><em class=\"lic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#mail\"/></svg></em><span>知道要用<b>哪一個 Gmail</b>，也已經告訴管理員（要先被加進名單）</span></label><label><input type=\"checkbox\" data-ck><em class=\"lic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#key\"/></svg></em><span>記得這個 Gmail 的<b>密碼</b></span></label><label class=\"\"><input type=\"checkbox\" data-ck><em class=\"lic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#save\"/></svg></em><span>這個 Gmail 的 <b>Google 空間還沒滿</b><a class=\"olk\" href=\"https://one.google.com/storage\" target=\"_blank\" rel=\"noopener\">查 Google 空間 ›</a><small>看到「已使用 15 GB 中的 15 GB」或紅字＝已滿：先刪照片、影片，或換一個 Gmail</small></span></label><label class=\"\"><input type=\"checkbox\" data-ck><em class=\"lic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#checkbox\"/></svg></em><span>等一下 Google 問權限時，勾<b>「全選」</b></span></label></div><p class=\"onote cnt\" id=\"ckMsg\">已勾 0／4</p><div class=\"pdots\" role=\"img\" aria-label=\"第 4 頁，共 9 頁\"><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i></div>", "bg": "story_3", "a": "", "r": 224, "ck": 1}, {"h": "<h1 class=\"ot\"><i class=\"tic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#key\"/></svg></i>登入 Google</h1><p class=\"os\">只有第一次會問，共 3 個畫面，下面一頁一頁對照。</p><ol class=\"spine\" data-walk><li><b>1</b><span><i class=\"sic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#person\"/></svg></i>選帳號</span></li><li><b>2</b><span><i class=\"sic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#warn\"/></svg></i>點「進階」→「前往」</span></li><li><b>3</b><span><i class=\"sic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#checkbox\"/></svg></i>勾「全選」→「繼續」</span></li></ol><div class=\"pdots\" role=\"img\" aria-label=\"第 5 頁，共 9 頁\"><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"on\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i></div>", "bg": "story_4", "a": "", "r": 240}, {"h": "<h1 class=\"ot\"><i class=\"tic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#person\"/></svg></i>① 選帳號</h1><p class=\"os\">點<b>被邀請的那個帳號</b>。沒出現這個畫面就看下一頁。</p><div class=\"gsc\"><p class=\"gt\">選擇帳戶</p><p class=\"gs\">以繼續使用「資產配置 App」</p><div class=\"hl gac\"><i>你</i><span>名字<small>xxx@gmail.com</small></span></div><div class=\"gac dim\"><i>＋</i><span>使用其他帳戶</span></div></div><div class=\"pdots\" role=\"img\" aria-label=\"第 6 頁，共 9 頁\"><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"on\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i></div>", "bg": "story_5", "a": ".gsc .hl", "r": 255}, {"h": "<h1 class=\"ot\"><i class=\"tic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#warn\"/></svg></i>② 進階 → 前往</h1><p class=\"os\">看到「Google 尚未驗證這個應用程式」：點左下角小字「<b>進階</b>」，再點最下面「前往…（不安全）」。</p><div class=\"gsc\"><p class=\"gt\">⚠ Google 尚未驗證這個應用程式</p><p class=\"gs\">這個應用程式要求存取 Google 帳戶中的機密資訊…</p><div class=\"grow\"><span class=\"hl glk\">進階</span><span class=\"gbtn\">返回安全頁面</span></div><p class=\"gs\">↓ 點完「進階」，下面多一行</p><p><span class=\"hl glk u\">前往 資產配置 App（不安全）</span></p></div><p class=\"onote nic \"><i class=\"sic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#shield\"/></svg></i><span>寫「不安全」是因為這個 App 是私人做的、沒送 Google 審查。資料只存在<b>自己的</b> Google 雲端硬碟，做 App 的人看不到。</span></p><div class=\"pdots\" role=\"img\" aria-label=\"第 7 頁，共 9 頁\"><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"on\"></i><i class=\"\"></i><i class=\"\"></i></div>", "bg": "story_6", "a": ".gsc p:last-child", "r": 271}, {"h": "<h1 class=\"ot\"><i class=\"tic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#done\"/></svg></i>③ 全選 → 繼續</h1><p class=\"os\"><b>最重要的一步</b>：勾最上面的「<b>全選</b>」，每一項都要打勾，再按右下角「<b>繼續</b>」。</p><div class=\"gsc\"><p class=\"gt\">資產配置 App 想要存取 Google 帳戶</p><div class=\"hl gck\">☑ 全選</div><div class=\"gck dim\">☑ 查看、編輯 Google 試算表</div><div class=\"gck dim\">☑ 以本人身分傳送電子郵件</div><div class=\"gck dim\">☑ …（每一項都要打勾）</div><div class=\"grow r\"><span class=\"gbtn p\">繼續</span></div></div><p class=\"onote nic warn\"><i class=\"sic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#alert\"/></svg></i><span>沒勾全選，App 沒辦法建立資料；漏了的話，App 會跳出圖解補勾。</span></p><div class=\"pdots\" role=\"img\" aria-label=\"第 8 頁，共 9 頁\"><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"on\"></i><i class=\"\"></i></div>", "bg": "story_7", "a": ".gsc .hl", "r": 286}, {"h": "<h1 class=\"ot\"><i class=\"tic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#door\"/></svg></i>開始登入</h1><p class=\"os\">照剛剛三步按就好；看到「歡迎」頁就按「建立新的資產配置」。</p><ol class=\"spine\" data-walk><li><b>1</b><span><i class=\"sic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#person\"/></svg></i>選帳號</span></li><li><b>2</b><span><i class=\"sic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#warn\"/></svg></i>進階 → 前往</span></li><li><b>3</b><span><i class=\"sic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#checkbox\"/></svg></i>全選 → 繼續</span></li></ol><p class=\"onote nic \"><i class=\"sic\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#book\"/></svg></i><span>之後要重看：「更多 → 設定 → 說明和工具 → 使用教學」。</span></p><div class=\"pdots\" role=\"img\" aria-label=\"第 9 頁，共 9 頁\"><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"\"></i><i class=\"on\"></i></div>", "bg": "story_5", "a": "", "r": 286}];
   var i = 0, CK = {}; // 檢查清單打勾的狀態（換頁回來還在）
   var CKI = 0; S.forEach(function (x, k) { if (x.ck) CKI = k; });
   function ckAll() { var n = 0; for (var k in CK) if (CK[k]) n++; return n >= 4; }
@@ -118,14 +181,38 @@
     var all = ckAll(), nb = document.getElementById("next"), strict = !guide && !embed;
     nb.disabled = strict && !all;
     nb.textContent = all || !strict ? "下一步" : "4 項都打勾才能繼續";
-    var m = document.getElementById("ckMsg"); if (m) m.textContent = all ? "👍 都準備好了" : "";
+    var m = document.getElementById("ckMsg"), n = 0; for (var q in CK) if (CK[q]) n++; if (m) m.textContent = all ? "4 項都準備好了" : "已勾 " + n + "／4";
   }
+  // 油畫暗室（示意 v22 加圖示版）：底圖兩張定格換、火 12 格、黑幕中間的光洞跟著火走；系統開「減少動態」就全部靜止
+  var RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, SCR = document.getElementById("scr"), WALK = null;
+  var BG = [].slice.call(SCR.querySelectorAll(".obg img")), FL = [].slice.call(SCR.querySelectorAll(".flame img")), MASK = SCR.querySelector(".omask"), FLM = SCR.querySelector(".flame");
+  function place(x, y) { FLM.style.transform = "translate(" + x + "px," + y + "px)"; MASK.style.transform = "translate(" + x + "px," + (y - 30) + "px)"; }
+  function at(el, dx) { var s = SCR.getBoundingClientRect(), r = el.getBoundingClientRect(); return [r.left - s.left + (dx == null ? r.width / 2 : dx), r.top - s.top + r.height / 2]; }
+  function aim() {
+    if (WALK) { clearInterval(WALK); WALK = null; }
+    var g = S[i], m = document.getElementById("body"), el = null, items;
+    if (g.ck) { el = [].filter.call(m.querySelectorAll(".ock label"), function (l) { return !l.querySelector("input").checked; })[0] || m.querySelector("#ckMsg"); }
+    else if (g.a) el = m.querySelector(g.a);
+    if (el) { var p = at(el, el.getBoundingClientRect().width - 18); place(p[0], p[1]); return; }
+    var w = m.querySelector("[data-walk]");
+    if (!w) { place(SCR.clientWidth / 2, SCR.clientHeight - 120); return; }
+    items = [].slice.call(w.children); var k = 0;
+    var go = function () { items.forEach(function (e, j) { e.classList.toggle("lit", j <= k); e.classList.toggle("here", j === k); });
+      var b = items[k].querySelector("b") || items[k].querySelector("i") || items[k], p = at(b, -8); place(Math.max(p[0], 22), p[1]); };
+    go(); if (!RM) WALK = setInterval(function () { k = (k + 1) % (items.length + 1); if (k === items.length) { items.forEach(function (e) { e.classList.remove("lit", "here"); }); k = 0; } go(); }, 2600);
+  }
+  var tk = 0; if (!RM) setInterval(function () { tk++; FL.forEach(function (e, j) { e.hidden = j !== tk % 12; }); if (tk % 3 === 0) BG.forEach(function (e, j) { e.hidden = j !== ((tk / 3 | 0) % 2); }); MASK.style.opacity = .9 + .1 * Math.sin(tk * 1.7) * Math.sin(tk * .61); }, 1000 / 12);
   function show(n) {
+    if (!FL[0].getAttribute("src")) {   // 第一次顯示教學才載火的畫格與字型（看過教學直接開 App 時不下載，不拖慢陶燈開啟畫面）
+      FL.forEach(function (e) { e.src = e.getAttribute("data-src"); });
+      var fl = document.createElement("link"); fl.rel = "stylesheet"; fl.href = "https://fonts.googleapis.com/css2?family=Chiron+Hei+HK:wght@500;600;700;800;900&display=swap"; document.head.appendChild(fl);
+    }
     i = Math.max(0, Math.min(n, S.length - 1));
     var g = S[i];
-    document.getElementById("body").innerHTML = "<h1>" + g.t + "</h1><p class=\"say\">" + g.s + "</p><div class=\"mock\">" + g.m + "</div>";
-    document.getElementById("dots").innerHTML = S.map(function (x, k) { return "<i" + (k === i ? ' class="on"' : "") + "></i>"; }).join("");
-    document.getElementById("prev").style.visibility = i ? "visible" : "hidden";
+    document.getElementById("body").innerHTML = g.h;
+    SCR.style.setProperty("--r", g.r + "px");
+    BG.forEach(function (e, j) { var u = "onboard/" + g.bg + "_" + j + ".jpg"; if (e.getAttribute("src") !== u) e.src = u; });
+    document.getElementById("prev").style.display = i ? "" : "none";
     var last = i === S.length - 1;
     document.getElementById("next").textContent = last ? (embed ? "看完了" : guide ? "回到 App" : "開始登入") : "下一步";
     document.getElementById("skip").style.visibility = last || embed ? "hidden" : "visible";
@@ -133,12 +220,14 @@
     if (g.ck) {
       document.querySelectorAll("[data-ck]").forEach(function (el, k) {
         el.checked = !!CK[k]; el.parentNode.classList.toggle("on", el.checked);
-        el.onchange = function () { CK[k] = el.checked; el.parentNode.classList.toggle("on", el.checked); ckSync(); };
+        el.onchange = function () { CK[k] = el.checked; el.parentNode.classList.toggle("on", el.checked); ckSync(); aim(); };
       });
       ckSync();
     }
-    window.scrollTo(0, 0);
+    document.getElementById("body").scrollTop = 0;
+    aim();
   }
+  window.addEventListener("resize", function () { aim(); });
   document.getElementById("next").onclick = function () { if (this.disabled) return; if (i === S.length - 1) enter(); else show(i + 1); };
   document.getElementById("prev").onclick = function () { show(i - 1); };
   document.getElementById("skip").onclick = function () { if (guide && !embed) enter(); else if (!guide && !embed && !ckAll() && i < CKI) show(CKI); else show(S.length - 1); };
