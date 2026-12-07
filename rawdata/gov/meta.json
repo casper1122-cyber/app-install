@@ -1269,21 +1269,27 @@
   },
   "dist": [
    {
-    "desc": "金門縣門牌資料",
+    "desc": "金門縣門牌資料 ",
     "fmt": "XML",
-    "url": "https://ws.kinmen.gov.tw/001/Upload/0/relfile/0/0/4ec84cf6-9ff7-4dd9-ab66-593eb1e4f8d5.xml",
+    "url": "https://ws.kinmen.gov.tw/001/Upload/0/relfile/0/0/aa363159-f5a2-44b1-aa05-8bcc834e63fe.xml",
     "mod": null
    },
    {
-    "desc": "金門縣門牌資料",
+    "desc": "金門縣門牌資料 ",
+    "fmt": "CSV",
+    "url": "https://ws.kinmen.gov.tw/001/Upload/0/relfile/0/0/aa363159-f5a2-44b1-aa05-8bcc834e63fe.csv",
+    "mod": null
+   },
+   {
+    "desc": "金門縣門牌資料 ",
     "fmt": "JSON",
-    "url": "https://ws.kinmen.gov.tw/001/Upload/0/relfile/0/0/4ec84cf6-9ff7-4dd9-ab66-593eb1e4f8d5.json",
+    "url": "https://ws.kinmen.gov.tw/001/Upload/0/relfile/0/0/aa363159-f5a2-44b1-aa05-8bcc834e63fe.json",
     "mod": null
    },
    {
-    "desc": "金門縣門牌資料",
-    "fmt": "XLSX",
-    "url": "https://ws.kinmen.gov.tw/001/Upload/0/relfile/0/0/4ec84cf6-9ff7-4dd9-ab66-593eb1e4f8d5.xlsx",
+    "desc": "金門縣門牌資料 描述",
+    "fmt": "CSV",
+    "url": "https://ws.kinmen.gov.tw/001/Upload/0/relfile/0/0/aa363159-f5a2-44b1-aa05-8bcc834e63fe.xlsx",
     "mod": null
    }
   ]
