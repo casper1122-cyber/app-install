@@ -333,7 +333,7 @@ function drawDeploy(d, live, stale) {
       "<span>每天 9 點自動發佈</span><b>" + (au.on ? "開著" : "關著") + "</b></div>" +
       (au.last ? '<div class="label" style="margin-top:6px">上次自動發佈：' + esc(au.last) + "</div>" : "") +
       (au.err ? '<div style="margin-top:8px;padding:10px;border-radius:10px;background:var(--bad-soft);color:var(--bad)">' + esc(au.err) + "</div>" : "") +
-      (d.devUrl ? '<a class="btn ghost full" href="' + esc(d.devUrl) + '" target="_blank" style="margin-top:10px;display:block;text-align:center">打開測試網址（用 yoanwei08@gmail.com 登入）</a>' : '<div class="label" style="margin-top:8px">找不到測試網址</div>') +
+      (d.devUrl ? '<a class="btn ghost full" href="' + esc(d.devUrl) + '" target="_blank" style="margin-top:10px;display:block;text-align:center">打開測試網址（用管理員帳號登入）</a>' : '<div class="label" style="margin-top:8px">找不到測試網址</div>') +
       '<div class="label" style="margin-top:6px">測試網址跑的是剛上傳的測試版，只有中央 App 的編輯者打得開；一般使用者還是用正式版。測試網址用的是你自己的真實資料，存進去的東西是真的會存。</div>' +
       '<div class="row" style="margin-top:10px"><button class="btn ghost" id="autoTg">' + (au.on ? "關掉自動發佈" : "打開每天 9 點自動發佈") + '</button><button class="btn" id="pubNow"' + (d.pending === false ? " disabled" : "") + ">立刻發佈成正式版</button></div></div>";
     h += '<div id="reCard"></div>';
