@@ -6,43 +6,53 @@
 <meta name="theme-color" content="#140C07">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<link rel="preload" href="lamp/poster.jpg" as="image">
+<link rel="preload" href="login/still.jpg" as="image">
 <title>SOKRISM</title>
 <style>
   html, body { margin:0; height:100%; background:#140C07; overflow:hidden; }
-  #f { position:fixed; inset:0; width:100%; height:100%; border:0; background:#ECE5D8; visibility:hidden; opacity:0; transition:opacity .5s ease; }
-  /* 陶燈程式還沒到之前：先放同一張畫（不黑） */
-  #pre { position:fixed; inset:0; background:#140C07 url("lamp/poster.jpg") center/cover; }
+  #f { position:fixed; inset:0; width:100%; height:100%; border:0; background:#140C07; visibility:hidden; opacity:0; transition:opacity .5s ease; }
+  /* 等待畫面＝跟 start.html 同一張夜景靜圖、同一個位置的字，兩頁接起來看不出換頁（12-12：舊陶燈淘汰，不再載入 lamp/） */
+  #w { position:fixed; inset:0; overflow:hidden; background:#14110c url("login/still.jpg") center/cover; --ff:"Chiron Hei HK","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; }
+  #ws { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding-top:62vh; box-sizing:border-box; color:#EDDDBB; font:600 15px/1.6 var(--ff); letter-spacing:.16em; text-indent:.16em; text-shadow:0 0 8px rgba(10,8,6,.9),0 0 20px rgba(10,8,6,.7); transition:opacity .4s ease; }
+  /* 登入卡：背景＝同一張畫模糊（靜態圖），前景一張夜色卡片 */
+  #wb { position:absolute; inset:-30px; background:#14110c url("login/still.jpg") center/cover; filter:blur(16px) brightness(.5); opacity:0; transition:opacity .9s ease; }
+  #wc { position:absolute; left:50%; top:50%; box-sizing:border-box; width:min(340px,calc(100% - 40px)); transform:translate(-50%,-44%); opacity:0; visibility:hidden; transition:opacity .7s ease .25s,transform .9s cubic-bezier(.2,.7,.2,1) .25s; padding:28px 22px 22px; border-radius:14px; background:rgba(31,22,16,.72); box-shadow:inset 0 0 0 1px rgba(255,236,210,.14); text-align:center; color:#F3EADD; font-family:var(--ff); }
+  #wc b { display:block; margin-bottom:24px; font:600 18px Cinzel,Georgia,serif; letter-spacing:.5em; padding-left:.5em; }
+  #wc button { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:48px; border:0; border-radius:999px; background:#F3EADD; color:#1F1610; font:700 16px var(--ff); cursor:pointer; }
+  #wc button:focus-visible { outline:1.5px solid #D2B98C; outline-offset:3px; }
+  #wc svg { width:18px; height:18px; }
+  #w.sign #wb { opacity:1; } #w.sign #ws { opacity:0; } #w.sign #wc { opacity:1; visibility:visible; transform:translate(-50%,-50%); }
+  /* 橫的螢幕（電腦）：整幅畫完整放中間，兩側用同一張畫模糊變暗補滿 */
+  @media (min-aspect-ratio:3/4) { #w { background:none; } #w::before { content:""; position:absolute; inset:-40px; background:url("login/still.jpg") center/cover; filter:blur(28px) brightness(.32); } #w::after { content:""; position:absolute; inset:0; z-index:0; background:url("login/still.jpg") center/contain no-repeat; } #ws,#wb,#wc { z-index:1; } }
+  @media (prefers-reduced-motion:reduce) { #f,#ws,#wb,#wc { transition:none; } }
 </style>
 </head>
 <body>
 <!-- 裝好之後從這一頁開始：把 App 放在全螢幕的框裡，這樣就沒有網址列。
-     開啟畫面＝陶燈油畫（lamp/lamp.js，預算幀、不用即時濾鏡）；App 在背景載入。
+     開啟畫面＝夜景靜圖（login/still.jpg，跟 start.html、App 登入畫面同一張）；App 在背景載入。
      新版 App 會說「畫面好了」（shown）或「要輸入密碼」（lock），這時才轉場；舊版 App 只說 ready，就照舊在 ready 時進去。
-     框裡開不起來（還沒登入 Google、瀏覽器擋第三方 Cookie…）：燈淡成模糊背景、浮出登入卡，按「使用 Google 繼續」才整頁開 App（會有一小條網址列，但一定能用），
+     框裡開不起來（還沒登入 Google、瀏覽器擋第三方 Cookie…）：夜景淡成模糊背景、浮出登入卡，按「使用 Google 繼續」才整頁開 App（會有一小條網址列，但一定能用），
      不再跑到一半突然跳去 Google 登入（使用者 2026-11-13）。 -->
-<div id="pre" role="img" aria-label="一盞點亮的陶燈，油畫"></div>
+<div id="w"><div id="ws" role="status" aria-live="polite">開啟中…</div><div id="wb" aria-hidden="true"></div><div id="wc" role="dialog" aria-label="登入"><b>SOKRISM</b><button type="button" id="wg"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>使用 Google 繼續</button></div></div>
 <iframe id="f" title="資產配置" allow="camera *; clipboard-read *; clipboard-write *; web-share *; fullscreen *" referrerpolicy="origin"></iframe>
-<script src="lamp/lamp.js"></script>
 <script>
   var APP = "https://script.google.com/macros/s/AKfycbx042OQj64SXi_RAVY-joWC7rEnAxYhPX3q_NcZ9WcL_hSwpJ8OnnZY0_QjPscGULMq/exec";
   // 測試用：?app=dev 開測試版（/dev 只有擁有者能開）
   if (/[?&]app=dev\b/.test(location.search)) APP = "https://script.google.com/macros/s/AKfycbzmmtP_g2YayfdQfHQwG6xGXX0akdo13YHeqhsdQVQ/dev";
-  var WAIT = 10000, SHOWN_WAIT = 25000, done = false, entered = false, f = document.getElementById("f"), L = null;
-  try { L = window.KLamp ? KLamp.mount(document.body) : null; } catch (eL) { L = null; }
-  if (L) { document.getElementById("pre").remove(); L.status("檢查版本…"); }
+  var WAIT = 10000, SHOWN_WAIT = 25000, done = false, entered = false, f = document.getElementById("f"), w = document.getElementById("w");
+  function status(t) { document.getElementById("ws").textContent = t; }
   function needSign() {   // 框裡開不起來：記住 6 小時（下次直接出登入卡），請使用者自己按
     if (done || entered) return; done = true;
     try { localStorage.setItem("embedFail", String(Date.now())); } catch (e) {}
-    if (L && L.signin) L.signin(direct); else direct();
+    document.getElementById("wg").onclick = direct; w.className = "sign"; document.getElementById("wg").focus({ preventScroll: true });
   }
   // 框載完了卻沒聽到 App 說 ready（多半是被導去 Google 登入頁、而登入頁不能放在框裡）
   f.addEventListener("load", function () { if (f.src) setTimeout(function () { if (!done) needSign(); }, 2500); });
   function direct() { if (entered) return; entered = true; done = true; location.replace(APP); }
   function reveal() {
     if (entered) return; entered = true;
-    var show = function () { f.style.visibility = "visible"; f.style.opacity = 1; var p = document.getElementById("pre"); if (p) p.remove(); };
-    if (L) L.enter(show); else show();
+    f.style.visibility = "visible"; f.style.opacity = 1;   // App 淡入蓋過夜景；淡完才拿掉底下的圖
+    setTimeout(function () { w.remove(); }, 700);
   }
   window.addEventListener("message", function (e) {
     var m = e.data;
@@ -55,7 +65,7 @@
     if (m.type === "ready") {
       if (!done) { done = true; try { localStorage.removeItem("embedFail"); } catch (e1) {} }
       if (!m.v) return reveal();   // 舊版 App：不會再通知，照舊在這時進去
-      if (L) { L.status("版本 " + String(m.v).slice(0, 24)); setTimeout(function () { if (!entered) L.status("載入資料…"); }, 900); }
+      status("版本 " + String(m.v).slice(0, 24)); setTimeout(function () { if (!entered) status("載入資料…"); }, 900);
       setTimeout(reveal, SHOWN_WAIT);   // 新版 App 理應很快說 shown／lock；萬一沒說，也不讓人一直等
       return;
     }
@@ -64,7 +74,7 @@
   // 上次試過框不起來的話，這次就直接跳，不要每次都讓人等
   var skip = false;
   try { skip = Number(localStorage.getItem("embedFail") || 0) > Date.now() - 6 * 3600 * 1000; } catch (e) {}
-  if (skip) setTimeout(needSign, 700);   // 這台最近框不起來：燈亮一下就出登入卡
+  if (skip) setTimeout(needSign, 700);   // 這台最近框不起來：夜景亮一下就出登入卡
   else {
     f.src = APP;
     setTimeout(needSign, WAIT);
