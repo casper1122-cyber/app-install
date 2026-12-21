@@ -681,7 +681,7 @@
    {
     "desc": "",
     "fmt": "CSV",
-    "url": "https://www.gsmma.gov.tw/uploads/1750318561108Iks9tWmM.csv",
+    "url": "https://www.gsmma.gov.tw/uploads/1797487055853L6fRJ1uB.csv",
     "mod": null
    }
   ]
@@ -1243,19 +1243,19 @@
    {
     "desc": "澎湖縣門牌位置相關數值資料",
     "fmt": "CSV",
-    "url": "https://opendata.penghu.gov.tw/dataset/302f94b3-89f9-4877-969a-bd931df82cb3/resource/c52c06b9-024f-4442-92ee-acc7b1ed5b4c/download/u600000-03-2024-09-26-1727342410.csv",
+    "url": "https://opendata.penghu.gov.tw/dataset/302f94b3-89f9-4877-969a-bd931df82cb3/resource/86701c13-919e-49c6-ac71-28df2293c4f6/download/u600000-03-2024-09-26-1727342410.csv",
     "mod": null
    },
    {
     "desc": "澎湖縣門牌位置相關數值資料",
     "fmt": "XML",
-    "url": "https://opendata.penghu.gov.tw/dataset/302f94b3-89f9-4877-969a-bd931df82cb3/resource/aeb02db3-4196-48bf-9326-7dce886cabdc/download/u600000-03-2024-09-26-1727342410.xml",
+    "url": "https://opendata.penghu.gov.tw/dataset/302f94b3-89f9-4877-969a-bd931df82cb3/resource/8c9aa1bc-7492-4ef9-ba45-93b26cf10c04/download/u600000-03-2024-09-26-1727342410.xml",
     "mod": null
    },
    {
     "desc": "澎湖縣門牌位置相關數值資料",
     "fmt": "JSON",
-    "url": "https://opendata.penghu.gov.tw/dataset/302f94b3-89f9-4877-969a-bd931df82cb3/resource/8105bad2-64d4-48a5-8680-2add667ed5eb/download/u600000-03-2024-09-26-1727342410.json",
+    "url": "https://opendata.penghu.gov.tw/dataset/302f94b3-89f9-4877-969a-bd931df82cb3/resource/2b43eeba-c407-4774-9d12-94539f7fabea/download/u600000-03-2024-09-26-1727342410.json",
     "mod": null
    }
   ]
@@ -1620,7 +1620,7 @@
  },
  "172490": {
   "id": 172490,
-  "title": "114年高雄市各行政區公告土地現值",
+  "title": "高雄市各行政區公告土地現值",
   "org": null,
   "updated": {
    "regularupdate": "2"
@@ -1635,7 +1635,31 @@
    {
     "desc": "高雄市六龜區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/d1b74ffe-7d4b-4db0-8c91-0016cf962211",
+    "url": "https://data.kcg.gov.tw/File/directDownload/d1b74ffe-7d4b-4db0-8c91-0016cf962211",
+    "mod": null
+   },
+   {
+    "desc": "高雄市茄萣區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/e00f1cb4-c3ab-4be9-896f-04c69b0123ef",
+    "mod": null
+   },
+   {
+    "desc": "高雄市茄萣區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/e00f1cb4-c3ab-4be9-896f-04c69b0123ef",
+    "mod": null
+   },
+   {
+    "desc": "高雄市小港區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/cf78fac6-1b9e-46f7-adf8-12772011e457",
+    "mod": null
+   },
+   {
+    "desc": "高雄市小港區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/cf78fac6-1b9e-46f7-adf8-12772011e457",
     "mod": null
    },
    {
@@ -1647,7 +1671,31 @@
    {
     "desc": "高雄市彌陀區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/f55397e3-707d-443a-a22f-13a12b8f1ec5",
+    "url": "https://data.kcg.gov.tw/File/directDownload/f55397e3-707d-443a-a22f-13a12b8f1ec5",
+    "mod": null
+   },
+   {
+    "desc": "高雄市苓雅區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/6e9fe2ab-1bb9-40dc-b4c8-1abd27d70edc",
+    "mod": null
+   },
+   {
+    "desc": "高雄市苓雅區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/6e9fe2ab-1bb9-40dc-b4c8-1abd27d70edc",
+    "mod": null
+   },
+   {
+    "desc": "高雄市旗山區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/a27feba6-7bea-4668-8ead-1bd2e34632ad",
+    "mod": null
+   },
+   {
+    "desc": "高雄市旗山區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/a27feba6-7bea-4668-8ead-1bd2e34632ad",
     "mod": null
    },
    {
@@ -1659,7 +1707,31 @@
    {
     "desc": "高雄市橋頭區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/68ae10da-95d1-4326-b332-1e21d3acd822",
+    "url": "https://data.kcg.gov.tw/File/directDownload/68ae10da-95d1-4326-b332-1e21d3acd822",
+    "mod": null
+   },
+   {
+    "desc": "高雄市鳳山區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/b71d9c83-b89d-4ec5-89f3-239563131fd2",
+    "mod": null
+   },
+   {
+    "desc": "高雄市鳳山區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/b71d9c83-b89d-4ec5-89f3-239563131fd2",
+    "mod": null
+   },
+   {
+    "desc": "高雄市鹽埕區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/bfb44595-9656-4f25-a88a-24bd8297bb10",
+    "mod": null
+   },
+   {
+    "desc": "高雄市鹽埕區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/bfb44595-9656-4f25-a88a-24bd8297bb10",
     "mod": null
    },
    {
@@ -1671,7 +1743,19 @@
    {
     "desc": "高雄市路竹區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/773402bc-1477-4742-a417-2b0758cf94a5",
+    "url": "https://data.kcg.gov.tw/File/directDownload/773402bc-1477-4742-a417-2b0758cf94a5",
+    "mod": null
+   },
+   {
+    "desc": "高雄市岡山區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/44e1dd95-9638-4471-a025-2b9b656cde2b",
+    "mod": null
+   },
+   {
+    "desc": "高雄市岡山區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/44e1dd95-9638-4471-a025-2b9b656cde2b",
     "mod": null
    },
    {
@@ -1683,7 +1767,7 @@
    {
     "desc": "高雄市苓雅區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/077149ce-c48b-44eb-8bc0-2bf465297b83",
+    "url": "https://data.kcg.gov.tw/File/directDownload/077149ce-c48b-44eb-8bc0-2bf465297b83",
     "mod": null
    },
    {
@@ -1695,7 +1779,7 @@
    {
     "desc": "高雄市大寮區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/866b397b-ccd8-477f-82c4-2ceb6de22383",
+    "url": "https://data.kcg.gov.tw/File/directDownload/866b397b-ccd8-477f-82c4-2ceb6de22383",
     "mod": null
    },
    {
@@ -1707,7 +1791,31 @@
    {
     "desc": "高雄市林園區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/10d5b260-b5bf-4a1b-874a-2d402f89cd7c",
+    "url": "https://data.kcg.gov.tw/File/directDownload/10d5b260-b5bf-4a1b-874a-2d402f89cd7c",
+    "mod": null
+   },
+   {
+    "desc": "高雄市左營區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/a4de010d-1b9b-4a6d-8e9c-31a5747389a7",
+    "mod": null
+   },
+   {
+    "desc": "高雄市左營區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/a4de010d-1b9b-4a6d-8e9c-31a5747389a7",
+    "mod": null
+   },
+   {
+    "desc": "高雄市鼓山區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/f7c0468a-4aa7-4dd2-a4c3-372e9e25e3c2",
+    "mod": null
+   },
+   {
+    "desc": "高雄市鼓山區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/f7c0468a-4aa7-4dd2-a4c3-372e9e25e3c2",
     "mod": null
    },
    {
@@ -1719,7 +1827,7 @@
    {
     "desc": "高雄市阿蓮區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/61e91128-e743-446d-b68b-39517e68620b",
+    "url": "https://data.kcg.gov.tw/File/directDownload/61e91128-e743-446d-b68b-39517e68620b",
     "mod": null
    },
    {
@@ -1731,7 +1839,55 @@
    {
     "desc": "高雄市田寮區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/5df1a521-5202-4839-8122-41daede25b97",
+    "url": "https://data.kcg.gov.tw/File/directDownload/5df1a521-5202-4839-8122-41daede25b97",
+    "mod": null
+   },
+   {
+    "desc": "高雄市美濃區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/7e2e430f-9d85-4cc6-b068-42556526134c",
+    "mod": null
+   },
+   {
+    "desc": "高雄市美濃區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/7e2e430f-9d85-4cc6-b068-42556526134c",
+    "mod": null
+   },
+   {
+    "desc": "高雄市三民區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/e1725de5-dbaa-4460-b692-4db7a4930c57",
+    "mod": null
+   },
+   {
+    "desc": "高雄市三民區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/e1725de5-dbaa-4460-b692-4db7a4930c57",
+    "mod": null
+   },
+   {
+    "desc": "高雄市茂林區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/a80cec9c-61f3-41e7-ae59-4f45b357efc1",
+    "mod": null
+   },
+   {
+    "desc": "高雄市茂林區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/a80cec9c-61f3-41e7-ae59-4f45b357efc1",
+    "mod": null
+   },
+   {
+    "desc": "高雄市新興區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/9c7e28c3-1648-40d5-9753-51988dc6d05b",
+    "mod": null
+   },
+   {
+    "desc": "高雄市新興區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/9c7e28c3-1648-40d5-9753-51988dc6d05b",
     "mod": null
    },
    {
@@ -1743,7 +1899,7 @@
    {
     "desc": "高雄市鳥松區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/b946c6dc-5edb-4bbd-8a8d-534a76c840cc",
+    "url": "https://data.kcg.gov.tw/File/directDownload/b946c6dc-5edb-4bbd-8a8d-534a76c840cc",
     "mod": null
    },
    {
@@ -1755,7 +1911,19 @@
    {
     "desc": "高雄市湖內區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/2f4a2cc2-3c9c-4cc3-81ec-5edd523abe6f",
+    "url": "https://data.kcg.gov.tw/File/directDownload/2f4a2cc2-3c9c-4cc3-81ec-5edd523abe6f",
+    "mod": null
+   },
+   {
+    "desc": "高雄市田寮區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/9835251f-6551-42d5-b77d-6282844abc3e",
+    "mod": null
+   },
+   {
+    "desc": "高雄市田寮區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/9835251f-6551-42d5-b77d-6282844abc3e",
     "mod": null
    },
    {
@@ -1767,7 +1935,7 @@
    {
     "desc": "高雄市燕巢區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/0ccbe6d6-5421-4bc9-b2b9-655927a62e3e",
+    "url": "https://data.kcg.gov.tw/File/directDownload/0ccbe6d6-5421-4bc9-b2b9-655927a62e3e",
     "mod": null
    },
    {
@@ -1779,7 +1947,19 @@
    {
     "desc": "高雄市旗津區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/54d47dd5-27b2-48e1-a753-660f5c1d0c98",
+    "url": "https://data.kcg.gov.tw/File/directDownload/54d47dd5-27b2-48e1-a753-660f5c1d0c98",
+    "mod": null
+   },
+   {
+    "desc": "高雄市那瑪夏區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/8bf584f6-8092-45ae-a5f5-681bac061b71",
+    "mod": null
+   },
+   {
+    "desc": "高雄市那瑪夏區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/8bf584f6-8092-45ae-a5f5-681bac061b71",
     "mod": null
    },
    {
@@ -1791,7 +1971,19 @@
    {
     "desc": "高雄市旗山區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/56e2dd39-8be8-41d1-a2ad-6bc1088d0651",
+    "url": "https://data.kcg.gov.tw/File/directDownload/56e2dd39-8be8-41d1-a2ad-6bc1088d0651",
+    "mod": null
+   },
+   {
+    "desc": "高雄市旗津區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/f4569483-9b36-4958-b1f2-7588d7692701",
+    "mod": null
+   },
+   {
+    "desc": "高雄市旗津區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/f4569483-9b36-4958-b1f2-7588d7692701",
     "mod": null
    },
    {
@@ -1803,7 +1995,7 @@
    {
     "desc": "高雄市大樹區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/f2f9f238-8508-469b-9168-77fffc1bcdd4",
+    "url": "https://data.kcg.gov.tw/File/directDownload/f2f9f238-8508-469b-9168-77fffc1bcdd4",
     "mod": null
    },
    {
@@ -1815,7 +2007,7 @@
    {
     "desc": "高雄市仁武區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/07eca283-8a9e-47d6-9e64-7b5e960ee68b",
+    "url": "https://data.kcg.gov.tw/File/directDownload/07eca283-8a9e-47d6-9e64-7b5e960ee68b",
     "mod": null
    },
    {
@@ -1827,7 +2019,31 @@
    {
     "desc": "高雄市梓官區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/1bc3378a-fe48-4242-91ad-7c78ab2fa021",
+    "url": "https://data.kcg.gov.tw/File/directDownload/1bc3378a-fe48-4242-91ad-7c78ab2fa021",
+    "mod": null
+   },
+   {
+    "desc": "高雄市桃源區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/77f03c7f-1a52-4f72-bde8-7df2eb1a98cb",
+    "mod": null
+   },
+   {
+    "desc": "高雄市桃源區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/77f03c7f-1a52-4f72-bde8-7df2eb1a98cb",
+    "mod": null
+   },
+   {
+    "desc": "高雄市橋頭區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/c8a482d8-7cab-4b0b-ad27-7f43ac3b6a57",
+    "mod": null
+   },
+   {
+    "desc": "高雄市橋頭區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/c8a482d8-7cab-4b0b-ad27-7f43ac3b6a57",
     "mod": null
    },
    {
@@ -1839,7 +2055,19 @@
    {
     "desc": "高雄市鼓山區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/c2cb55e8-a073-4595-930d-7f89a5990bc8",
+    "url": "https://data.kcg.gov.tw/File/directDownload/c2cb55e8-a073-4595-930d-7f89a5990bc8",
+    "mod": null
+   },
+   {
+    "desc": "高雄市鳥松區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/92d51067-46fb-456d-92cd-82b683645f58",
+    "mod": null
+   },
+   {
+    "desc": "高雄市鳥松區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/92d51067-46fb-456d-92cd-82b683645f58",
     "mod": null
    },
    {
@@ -1851,7 +2079,7 @@
    {
     "desc": "高雄市茄萣區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/07783673-6acb-4c2d-8fa6-8507fd4d7d95",
+    "url": "https://data.kcg.gov.tw/File/directDownload/07783673-6acb-4c2d-8fa6-8507fd4d7d95",
     "mod": null
    },
    {
@@ -1863,7 +2091,19 @@
    {
     "desc": "高雄市永安區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/3fa8dd81-d4db-4a54-82cf-852852dbf060",
+    "url": "https://data.kcg.gov.tw/File/directDownload/3fa8dd81-d4db-4a54-82cf-852852dbf060",
+    "mod": null
+   },
+   {
+    "desc": "高雄市林園區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/54fd9c21-08f5-418e-bdca-855ab197047a",
+    "mod": null
+   },
+   {
+    "desc": "高雄市林園區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/54fd9c21-08f5-418e-bdca-855ab197047a",
     "mod": null
    },
    {
@@ -1875,7 +2115,7 @@
    {
     "desc": "高雄市那瑪夏區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/9a4a8cfe-2045-45a5-ba96-87d6bde4dd6e",
+    "url": "https://data.kcg.gov.tw/File/directDownload/9a4a8cfe-2045-45a5-ba96-87d6bde4dd6e",
     "mod": null
    },
    {
@@ -1887,7 +2127,7 @@
    {
     "desc": "高雄市大社區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/be8f4870-3fbc-4d00-bf87-8c2f2cf21743",
+    "url": "https://data.kcg.gov.tw/File/directDownload/be8f4870-3fbc-4d00-bf87-8c2f2cf21743",
     "mod": null
    },
    {
@@ -1899,7 +2139,19 @@
    {
     "desc": "高雄市茂林區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/8c35dffe-1471-4cd1-a074-8eef0b582271",
+    "url": "https://data.kcg.gov.tw/File/directDownload/8c35dffe-1471-4cd1-a074-8eef0b582271",
+    "mod": null
+   },
+   {
+    "desc": "高雄市彌陀區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/78fbae33-b3a4-4ab1-a4d6-96c616b91795",
+    "mod": null
+   },
+   {
+    "desc": "高雄市彌陀區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/78fbae33-b3a4-4ab1-a4d6-96c616b91795",
     "mod": null
    },
    {
@@ -1911,7 +2163,19 @@
    {
     "desc": "高雄市鳳山區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/ed37a060-b5e0-4304-88aa-9a53366c5a0e",
+    "url": "https://data.kcg.gov.tw/File/directDownload/ed37a060-b5e0-4304-88aa-9a53366c5a0e",
+    "mod": null
+   },
+   {
+    "desc": "高雄市阿蓮區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/ce56d0b9-a934-4f2d-82bf-9be927ab9f0a",
+    "mod": null
+   },
+   {
+    "desc": "高雄市阿蓮區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/ce56d0b9-a934-4f2d-82bf-9be927ab9f0a",
     "mod": null
    },
    {
@@ -1923,7 +2187,7 @@
    {
     "desc": "高雄市甲仙區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/2e56f1ff-ac3f-4a56-9e95-9ce87f6e4b2b",
+    "url": "https://data.kcg.gov.tw/File/directDownload/2e56f1ff-ac3f-4a56-9e95-9ce87f6e4b2b",
     "mod": null
    },
    {
@@ -1935,7 +2199,7 @@
    {
     "desc": "高雄市前金區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/679281d0-3cc0-4e33-974f-9daf3d740746",
+    "url": "https://data.kcg.gov.tw/File/directDownload/679281d0-3cc0-4e33-974f-9daf3d740746",
     "mod": null
    },
    {
@@ -1947,7 +2211,7 @@
    {
     "desc": "高雄市內門區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/0db31eee-b4a4-48fd-a845-a00457ee3c9b",
+    "url": "https://data.kcg.gov.tw/File/directDownload/0db31eee-b4a4-48fd-a845-a00457ee3c9b",
     "mod": null
    },
    {
@@ -1959,7 +2223,19 @@
    {
     "desc": "高雄市三民區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/92940f69-0c76-45b3-87d8-a613fff608b0",
+    "url": "https://data.kcg.gov.tw/File/directDownload/92940f69-0c76-45b3-87d8-a613fff608b0",
+    "mod": null
+   },
+   {
+    "desc": "高雄市梓官區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/0d05b8c7-8d51-4f5f-95fd-a9e0cb70962c",
+    "mod": null
+   },
+   {
+    "desc": "高雄市梓官區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/0d05b8c7-8d51-4f5f-95fd-a9e0cb70962c",
     "mod": null
    },
    {
@@ -1971,7 +2247,7 @@
    {
     "desc": "高雄市新興區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/5f6c2f51-6d4d-45f8-a81e-b05bbe0897d4",
+    "url": "https://data.kcg.gov.tw/File/directDownload/5f6c2f51-6d4d-45f8-a81e-b05bbe0897d4",
     "mod": null
    },
    {
@@ -1983,7 +2259,31 @@
    {
     "desc": "高雄市楠梓區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/122feb79-04df-4a54-bf53-b1b249dbe4d2",
+    "url": "https://data.kcg.gov.tw/File/directDownload/122feb79-04df-4a54-bf53-b1b249dbe4d2",
+    "mod": null
+   },
+   {
+    "desc": "高雄市燕巢區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/ecd86596-c983-41be-b8e1-b2414fa6ace2",
+    "mod": null
+   },
+   {
+    "desc": "高雄市燕巢區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/ecd86596-c983-41be-b8e1-b2414fa6ace2",
+    "mod": null
+   },
+   {
+    "desc": "高雄市永安區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/d24cc983-06d0-468f-9997-b576c671111a",
+    "mod": null
+   },
+   {
+    "desc": "高雄市永安區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/d24cc983-06d0-468f-9997-b576c671111a",
     "mod": null
    },
    {
@@ -1995,7 +2295,55 @@
    {
     "desc": "高雄市桃源區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/3f60b012-e805-4405-90cb-b8ceedea0b26",
+    "url": "https://data.kcg.gov.tw/File/directDownload/3f60b012-e805-4405-90cb-b8ceedea0b26",
+    "mod": null
+   },
+   {
+    "desc": "高雄市仁武區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/4dbba6d4-47c5-4ce9-b3be-b90a15fe87d6",
+    "mod": null
+   },
+   {
+    "desc": "高雄市仁武區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/4dbba6d4-47c5-4ce9-b3be-b90a15fe87d6",
+    "mod": null
+   },
+   {
+    "desc": "高雄市內門區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/09b5631a-7ab2-4a1b-87ff-bae177b5d61a",
+    "mod": null
+   },
+   {
+    "desc": "高雄市內門區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/09b5631a-7ab2-4a1b-87ff-bae177b5d61a",
+    "mod": null
+   },
+   {
+    "desc": "高雄市前金區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/185e423c-52e4-4866-a1aa-bf1c931d581c",
+    "mod": null
+   },
+   {
+    "desc": "高雄市前金區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/185e423c-52e4-4866-a1aa-bf1c931d581c",
+    "mod": null
+   },
+   {
+    "desc": "高雄市大樹區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/b47ba249-0533-480d-ad10-c64d4f4a52a4",
+    "mod": null
+   },
+   {
+    "desc": "高雄市大樹區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/b47ba249-0533-480d-ad10-c64d4f4a52a4",
     "mod": null
    },
    {
@@ -2007,7 +2355,55 @@
    {
     "desc": "高雄市鹽埕區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/e5b2ef1d-163c-4f3f-a81b-c7d85313d744",
+    "url": "https://data.kcg.gov.tw/File/directDownload/e5b2ef1d-163c-4f3f-a81b-c7d85313d744",
+    "mod": null
+   },
+   {
+    "desc": "高雄市甲仙區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/c7bcdcaf-f895-448b-9dd2-d0de639eaf49",
+    "mod": null
+   },
+   {
+    "desc": "高雄市甲仙區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/c7bcdcaf-f895-448b-9dd2-d0de639eaf49",
+    "mod": null
+   },
+   {
+    "desc": "高雄市前鎮區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/9b79f47b-7d7c-4488-ad67-d186d02187dc",
+    "mod": null
+   },
+   {
+    "desc": "高雄市前鎮區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/9b79f47b-7d7c-4488-ad67-d186d02187dc",
+    "mod": null
+   },
+   {
+    "desc": "高雄市湖內區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/72667744-41f0-416f-8bf5-d4ec3e2fa321",
+    "mod": null
+   },
+   {
+    "desc": "高雄市湖內區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/72667744-41f0-416f-8bf5-d4ec3e2fa321",
+    "mod": null
+   },
+   {
+    "desc": "高雄市楠梓區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/7e47cd57-cafc-4d86-b71c-de64ad0058ae",
+    "mod": null
+   },
+   {
+    "desc": "高雄市楠梓區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/7e47cd57-cafc-4d86-b71c-de64ad0058ae",
     "mod": null
    },
    {
@@ -2019,7 +2415,7 @@
    {
     "desc": "高雄市前鎮區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/e7d15a56-d66b-4916-a5ea-e0cc80fb7933",
+    "url": "https://data.kcg.gov.tw/File/directDownload/e7d15a56-d66b-4916-a5ea-e0cc80fb7933",
     "mod": null
    },
    {
@@ -2031,7 +2427,7 @@
    {
     "desc": "高雄市左營區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/5e7cb816-3b51-4ea4-84c0-e49fe865e712",
+    "url": "https://data.kcg.gov.tw/File/directDownload/5e7cb816-3b51-4ea4-84c0-e49fe865e712",
     "mod": null
    },
    {
@@ -2043,7 +2439,7 @@
    {
     "desc": "高雄市美濃區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/438ac077-82b2-4433-b7c5-e6773a0700a5",
+    "url": "https://data.kcg.gov.tw/File/directDownload/438ac077-82b2-4433-b7c5-e6773a0700a5",
     "mod": null
    },
    {
@@ -2055,7 +2451,19 @@
    {
     "desc": "高雄市小港區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/a2d56a8c-d1e1-4581-b76e-e87191296693",
+    "url": "https://data.kcg.gov.tw/File/directDownload/a2d56a8c-d1e1-4581-b76e-e87191296693",
+    "mod": null
+   },
+   {
+    "desc": "高雄市六龜區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/f4598eff-4d76-40e4-99c8-ec31cc5add25",
+    "mod": null
+   },
+   {
+    "desc": "高雄市六龜區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/f4598eff-4d76-40e4-99c8-ec31cc5add25",
     "mod": null
    },
    {
@@ -2067,7 +2475,43 @@
    {
     "desc": "高雄市杉林區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/914a7de3-9c73-432f-83c1-ef8344346c76",
+    "url": "https://data.kcg.gov.tw/File/directDownload/914a7de3-9c73-432f-83c1-ef8344346c76",
+    "mod": null
+   },
+   {
+    "desc": "高雄市大寮區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/ba81e020-0b75-4c36-830b-f155c60cef47",
+    "mod": null
+   },
+   {
+    "desc": "高雄市大寮區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/ba81e020-0b75-4c36-830b-f155c60cef47",
+    "mod": null
+   },
+   {
+    "desc": "高雄市杉林區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/c51d976a-f173-429c-981d-f2231d392905",
+    "mod": null
+   },
+   {
+    "desc": "高雄市杉林區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/c51d976a-f173-429c-981d-f2231d392905",
+    "mod": null
+   },
+   {
+    "desc": "高雄市大社區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/ea66fd99-ca7f-44f4-9ff7-f658e270ded6",
+    "mod": null
+   },
+   {
+    "desc": "高雄市大社區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/ea66fd99-ca7f-44f4-9ff7-f658e270ded6",
     "mod": null
    },
    {
@@ -2079,7 +2523,19 @@
    {
     "desc": "高雄市岡山區114年公告土地現值",
     "fmt": "CSV",
-    "url": "https://data.kcg.gov.tw/File/DirectDownload/8697f017-8755-41fc-a2bd-f6e728ea6084",
+    "url": "https://data.kcg.gov.tw/File/directDownload/8697f017-8755-41fc-a2bd-f6e728ea6084",
+    "mod": null
+   },
+   {
+    "desc": "高雄市路竹區113年公告土地現值",
+    "fmt": "JSON",
+    "url": "https://openapi.kcg.gov.tw/Api/Service/Get/647d3872-4c03-4640-9c38-f9f2feaa76e2",
+    "mod": null
+   },
+   {
+    "desc": "高雄市路竹區113年公告土地現值",
+    "fmt": "CSV",
+    "url": "https://data.kcg.gov.tw/File/directDownload/647d3872-4c03-4640-9c38-f9f2feaa76e2",
     "mod": null
    }
   ]
