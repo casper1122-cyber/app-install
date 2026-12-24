@@ -13,7 +13,7 @@ import json, os, sys, time, csv, glob, io, re, shutil, zipfile, gzip, base64, da
 try: sys.stdout.reconfigure(errors="replace")
 except Exception: pass
 
-VERSION = "2026-10-25s"
+VERSION = "2026-12-24a"
 REPO = "casper1122-cyber/app-install"
 PAGES = "https://casper1122-cyber.github.io/app-install/"
 HOME = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "資產配置資料更新")
@@ -71,6 +71,53 @@ def run_out(cmd):   # 執行系統指令；Windows 中文輸出是 cp950，用 r
     return r.returncode, (r.stdout or b"").decode(enc, "replace") + (r.stderr or b"").decode(enc, "replace")
 
 CFG = jload(CFG_F, {})
+# ---------- GitHub 金鑰：放在 Windows 認證管理員（Mac 放鑰匙圈），不寫進設定檔 ----------
+CRED_NAME = "資產配置資料更新-GitHub"
+def cred_where(): return "Windows 認證管理員" if os.name == "nt" else "Mac 鑰匙圈"
+def _cred_wait(): return 10 if AUTO else 60   # Mac 鑰匙圈鎖住時會跳視窗等密碼：自動模式沒人在，不能一直等
+def _cred_api():
+    import ctypes
+    from ctypes import wintypes as w
+    class CRED(ctypes.Structure):
+        _fields_ = [("Flags", w.DWORD), ("Type", w.DWORD), ("TargetName", w.LPWSTR), ("Comment", w.LPWSTR), ("LastWritten", w.FILETIME), ("CredentialBlobSize", w.DWORD),
+            ("CredentialBlob", ctypes.POINTER(ctypes.c_ubyte)), ("Persist", w.DWORD), ("AttributeCount", w.DWORD), ("Attributes", ctypes.c_void_p), ("TargetAlias", w.LPWSTR), ("UserName", w.LPWSTR)]
+    a = ctypes.WinDLL("advapi32", use_last_error=True); PC = ctypes.POINTER(CRED)
+    a.CredWriteW.argtypes = [PC, w.DWORD]; a.CredReadW.argtypes = [w.LPCWSTR, w.DWORD, w.DWORD, ctypes.POINTER(PC)]
+    a.CredDeleteW.argtypes = [w.LPCWSTR, w.DWORD, w.DWORD]; a.CredFree.argtypes = [ctypes.c_void_p]; a.CredFree.restype = None
+    return ctypes, a, CRED, PC
+def cred_get():   # 讀不到回 None
+    try:
+        if os.name == "nt":
+            ctypes, a, CRED, PC = _cred_api(); p = PC()
+            if not a.CredReadW(CRED_NAME, 1, 0, ctypes.byref(p)): return None
+            try: return ctypes.string_at(p.contents.CredentialBlob, p.contents.CredentialBlobSize).decode("utf-8") or None
+            finally: a.CredFree(p)
+        r = subprocess.run(["security", "find-generic-password", "-s", CRED_NAME, "-w"], capture_output=True, timeout=_cred_wait())
+        return (r.stdout.decode("utf-8").strip() or None) if r.returncode == 0 else None
+    except Exception: return None
+def cred_put(tok):   # 存完讀回來一樣才算成功
+    try:
+        if os.name == "nt":
+            ctypes, a, CRED, PC = _cred_api(); b = tok.encode("utf-8"); buf = (ctypes.c_ubyte * len(b)).from_buffer_copy(b)
+            c = CRED(Type=1, TargetName=CRED_NAME, CredentialBlobSize=len(b), CredentialBlob=ctypes.cast(buf, ctypes.POINTER(ctypes.c_ubyte)), Persist=2, UserName="github")
+            if not a.CredWriteW(ctypes.byref(c), 0): return False
+        else:   # 從標準輸入給，金鑰不會出現在程式清單
+            subprocess.run(["security", "-i"], input=('add-generic-password -U -a github -s "%s" -w "%s"\n' % (CRED_NAME, tok)).encode("utf-8"), capture_output=True, timeout=_cred_wait())
+        return cred_get() == tok
+    except Exception: return False
+def cred_del():
+    try:
+        if os.name == "nt": _cred_api()[1].CredDeleteW(CRED_NAME, 1, 0)
+        else: subprocess.run(["security", "delete-generic-password", "-s", CRED_NAME], capture_output=True, timeout=_cred_wait())
+    except Exception: pass
+def tok_get(): return cred_get() or CFG.get("token") or ""   # 舊檔裡的先照用，等使用者同意再搬
+def tok_move():   # 舊版把金鑰直接寫在設定檔：問過才搬、才清；自動模式只提醒
+    old = CFG.get("token")
+    if not old: return
+    if AUTO: log("提醒：GitHub 金鑰還存在舊的設定檔，請按桌面圖示打開，照畫面搬到 " + cred_where()); return
+    if not ask_yn("\n舊版把 GitHub 金鑰直接寫在設定檔裡。要搬到比較安全的 " + cred_where() + "，並從設定檔清掉嗎？打 y＝要、n＝先不要，再按 Enter："): return
+    if cred_get() or cred_put(old): CFG.pop("token", None); jsave(CFG_F, CFG); print("   ✔ 已經搬好，設定檔裡沒有金鑰了")
+    else: print("   ✘ 沒搬成功，設定檔先不動，照常能用")
 STATE = jload(STATE_F, {})
 
 # ---------- 資料清單：先讀網站上最新的，讀不到用內建的 ----------
@@ -432,7 +479,7 @@ def h_rate(it):
 
 # ---------- 放上 GitHub（你的 app-install 網站）----------
 def gh_put(path, data, msg):
-    tok = CFG.get("token")
+    tok = tok_get()
     if not tok: raise RuntimeError("還沒設定 GitHub 金鑰")
     api = "https://api.github.com/repos/%s/contents/%s" % (REPO, urllib.parse.quote(path))
     hd = {"Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
@@ -506,7 +553,7 @@ def h_plvr(it):
     for se in allS[-2:]:   # 最近兩季：內政部會陸續補登（申報期 30 天），每 30 天重抓一次
         if se in done and (datetime.date.today() - datetime.date.fromisoformat(at.get(se, "2000-01-01"))).days > 30: done.discard(se)
     try:   # 別台電腦已經放上網站的，這台就不用再抓
-        tok = CFG.get("token"); hd = {"Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json"} if tok else {}
+        tok = tok_get(); hd = {"Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json"} if tok else {}
         have = [x["name"][:-7] for x in json.loads(fetch("https://api.github.com/repos/%s/contents/rawdata/%s" % (REPO, fd), 30, hd).decode("utf-8")) if x["name"].endswith(".csv.gz")]
         for se in have:
             if se not in done and se not in allS[-2:]: done.add(se); at.setdefault(se, datetime.date.today().isoformat())
@@ -703,7 +750,7 @@ def h_twstk(it):
         log("   台股清單：%d 檔" % len(L))
     codes = st["list"]
     try:   # 別台電腦已經放上網站的，這台就不用再抓
-        tok = CFG.get("token"); hd2 = {"Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json"} if tok else {}
+        tok = tok_get(); hd2 = {"Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json"} if tok else {}
         have = [x["name"] for x in json.loads(fetch("https://api.github.com/repos/%s/contents/rawdata/twstk" % REPO, 30, hd2).decode("utf-8"))]
         for nm in have:
             m1 = re.match(r"^(y\d\d)\.json\.gz$", nm); m2 = re.match(r"^twse_(\d{4})\.json\.gz$", nm)
@@ -921,7 +968,7 @@ def ask_token():
         input("\n   在 GitHub 按金鑰右邊的「複製」，回到這裡直接按 Enter（不用貼上）：")
         m = TOK_RE.search(clip())
         if m:
-            t = m.group(1); print("   讀到金鑰：%s…%s" % (t[:14], t[-4:])); return t
+            t = m.group(1); print("   讀到金鑰了"); return t
         print("   剪貼簿裡沒有金鑰（要是 github_pat_ 開頭的那串），請再按一次「複製」")
     return ""
 def ask_yn(q):
@@ -943,7 +990,11 @@ def setup():
     except Exception: pass
     tok = ask_token()
     if tok:
-        CFG["token"] = tok; jsave(CFG_F, CFG)
+        if cred_put(tok):
+            if CFG.pop("token", None): jsave(CFG_F, CFG)   # 剛換新的，舊檔那把用不到了
+            print("   ✔ 金鑰存在這台電腦的 " + cred_where() + "（不寫進檔案）")
+        else: print("   ✘ 金鑰存不進 " + cred_where() + "，這次沒有存。請重開程式再試一次"); tok = ""
+    if tok:
         try: gh_put("data/hello.txt", ("資料自動更新已連線 " + datetime.datetime.now().isoformat()).encode("utf-8"), "資料自動更新：連線測試"); print("   ✔ 連線成功")
         except Exception as e: print("   ✘ " + str(e) + "（可以之後再設定：再按一次桌面的圖示）")
     print("\n② 放桌面圖示、設定每天自動跑")
@@ -1012,7 +1063,7 @@ def self_update():
             log("已經自動換成最新版 %s（原本 %s），重新開啟…" % (sv, VERSION))
             rc = subprocess.call([sys.executable, me] + sys.argv[1:]); sys.exit(rc)
         except Exception as e: log("自動換新版失敗（先用這一版 %s，網站上是 %s）：%s" % (VERSION, sv, str(e)[:60]))
-    elif VERSION > sv and CFG.get("token"):
+    elif VERSION > sv and tok_get():
         try:
             gh_put("tools/prog.py", open(me, "rb").read(), "資料更新程式 " + VERSION)
             gh_put("data/prog.json", json.dumps({"ver": VERSION, "path": "tools/prog.py"}).encode("utf-8"), "資料更新程式版本 " + VERSION)
@@ -1020,7 +1071,8 @@ def self_update():
         except Exception as e: log("新版沒放上網站：" + str(e)[:60])
 
 if __name__ == "__main__":
-    if CFG.get("token") or AUTO: self_update()
+    if tok_get() or AUTO: self_update()
+    tok_move()
     if AUTO: run()
     elif not CFG.get("setup"): setup(); run(); input("\n設定完成，按 Enter 關閉")
     else: menu()
