@@ -13,7 +13,7 @@ import json, os, sys, time, csv, glob, io, re, shutil, zipfile, gzip, base64, da
 try: sys.stdout.reconfigure(errors="replace")
 except Exception: pass
 
-VERSION = "2026-12-25a"
+VERSION = "2026-12-25b"
 REPO = "casper1122-cyber/app-install"
 PAGES = "https://casper1122-cyber.github.io/app-install/"
 HOME = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "資產配置資料更新")
@@ -384,7 +384,18 @@ def ym_add(ym, k): y, m = int(ym[:4]), int(ym[5:7]) - 1 + k; return "%04d-%02d" 
 def ym_idx(base, ym): return (int(ym[:4]) - int(base[:4])) * 12 + int(ym[5:7]) - int(base[5:7])
 def ycache(sym):
     y = jload(os.path.join(CACHE, "y_" + re.sub(r"[^A-Za-z0-9.=^-]", "_", sym) + ".json"), None)
-    return tw_merge(sym, y) if y else y
+    return tw_merge(sym, split_fix(y)) if y else y
+def split_fix(y):   # 分割剛發生時，Yahoo 會登錄分割、舊價格卻還沒跟著調整：在分割日前後找到那一跳，把之前的價格除以比例。已經調整好的不會有那一跳，不動
+    days = [list(x) for x in y.get("days") or []]; day = datetime.date.fromisoformat
+    for s, k in sorted((y.get("splits") or {}).items()):
+        if k <= 0 or abs(math.log(k)) < 0.3: continue   # 比例太小，跟平常的漲跌分不出來
+        near = [(abs(math.log(days[i][1] / days[i - 1][1] * k)), i) for i in range(1, len(days)) if abs((day(days[i][0]) - day(s)).days) <= 15]
+        if near and min(near)[0] < min(0.2, abs(math.log(k)) / 2):
+            for x in days[:min(near)[1]]: x[1] /= k
+    return dict(y, days=days)
+def odd_months(sym):   # 一天跳太多、又對不上分割的月份：價格不能信，先不接。ETF 4 年內真的最大是 TQQQ 一天漲 35%
+    d = (ycache(sym) or {}).get("days") or []; lim = 0.6 if sym.startswith("BTC") else 0.4
+    return {b[0][:7]: b[1] / a[1] - 1 for a, b in zip(d, d[1:]) if not -lim < b[1] / a[1] - 1 < lim}
 def month_tr(sym, wht=0, fix=False, twii=None):
     y = ycache(sym)
     if not y: return None, None
@@ -496,13 +507,18 @@ def h_rate(it):
     for k in months:
         a, b = fxm.get(ym_add(k, -1)), fxm.get(k)
         if a and b: fx_ret[k] = b / a - 1
-    bad = []
+    bad = []; miss = {}
+    def odd_note(name, odd):
+        for k in sorted(odd):
+            if k in months: est.append("%s %s（價格一天跳 %+.0f%%，對不上分割，這個月先不算）" % (name, k, odd[k] * 100))
     for code, a in B["a"].items():
         src = a.get("src") or {}
         if code == "TWDCASH" or not src.get("y"): continue
         trm, lastday = month_tr(src["y"], src.get("wht", 0), src.get("fix"), twii)
         if not trm: bad.append(code); continue
+        odd = odd_months(src["y"]); odd_note(code, odd)
         for k in months:
+            if k in odd: continue
             if k not in trm or ym_add(k, -1) not in trm: continue
             if k == target and lastday[:7] == target and int(lastday[8:10]) < 25: continue   # 那個月還沒收完
             r = trm[k] / trm[ym_add(k, -1)] - 1
@@ -515,14 +531,24 @@ def h_rate(it):
             v = int(round(r * 10000))
             if i < len(a["r"]): a["r"][i] = v
             elif i == len(a["r"]): a["r"].append(v)
-    # 每一檔都要接到同一個月；接不上的就用最後一個月可以接到的
-    ends = [ym_add(a["s"], len(a["r"]) - 1) for c, a in B["a"].items() if c != "TWDCASH" and a.get("ok", True) and (a.get("src") or {}).get("y")]
-    new_last = min(ends) if ends else old_last
-    if new_last < old_last: new_last = old_last
-    for c, a in B["a"].items():   # 超過的切掉、不夠的補 0（只會發生在少數沒抓到的），大家一樣長
-        n = ym_idx(a["s"], new_last) + 1
-        if c != "TWDCASH" and len(a["r"]) > n: del a["r"][n:]
-        if c != "TWDCASH" and len(a["r"]) < n: bad.append(c); est.append(a.get("n", c) + "（這個月沒抓到，先當 0%）"); a["r"] += [0] * (n - len(a["r"]))
+    # 美國長期歷史：股票用 SPY、債券用 IEF、現金用 BIL、黃金用期貨、通膨用 BLS 的 CUUR0000SA0
+    L = B["L"]; lret = {}
+    for key, sym, sc in (("stock", "SPY", 1e4), ("bond", "IEF", 1e4), ("cash", "BIL", 1e5), ("gold", "GC=F", 1e4)):
+        trm, lastday = month_tr(sym); trm = trm or {}; odd = odd_months(sym); odd_note("長期歷史 " + sym, odd)
+        lret[key] = {k: int(round((trm[k] / trm[ym_add(k, -1)] - 1) * sc)) for k in months if k in trm and ym_add(k, -1) in trm and k not in odd
+                     and not (k == target and lastday[:7] == target and int(lastday[8:10]) < 25)}
+        e = ym_add(L["s"], len(L[key]) - 1)
+        while ym_add(e, 1) in lret[key]: e = ym_add(e, 1)
+        miss["長期歷史 " + sym] = e
+    # 每一檔都要接到同一個月。有任何一檔沒抓到，那個月就整批先不接，寫明缺哪一檔；不補 0
+    for c, a in B["a"].items():
+        if c != "TWDCASH": miss[c] = ym_add(a["s"], len(a["r"]) - 1)
+    new_last = max(old_last, min(miss.values())) if miss else old_last
+    short = [c for c, e in miss.items() if e < new_last]
+    if short: raise RuntimeError("底稿缺月份又沒抓到，這次不更新：" + "、".join(short[:8]))
+    if new_last < target: est.append("%s 整批先不接，缺：%s" % (ym_add(new_last, 1), "、".join(c for c, e in miss.items() if e == new_last)))
+    for c, a in B["a"].items():   # 超過的切掉，大家一樣長
+        if c != "TWDCASH": del a["r"][ym_idx(a["s"], new_last) + 1:]
     # 台幣定存
     dep = tw_dep(); tc = B["a"]["TWDCASH"]; lastdep = None
     for k in sorted(dep):
@@ -548,14 +574,11 @@ def h_rate(it):
         elif i >= len(B["fxr"]): raise RuntimeError("還沒有 %s 的官方匯率，這次不更新" % k)
         else: nofx.append(k)
     if nofx: est.append("匯率 %s（沒有官方數字可核對，沿用舊的）" % (nofx[0] if len(nofx) == 1 else nofx[0] + "～" + nofx[-1]))
-    # 美國長期歷史：股票用 SPY、債券用 IEF、現金用 BIL、黃金用期貨、通膨用 BLS 的 CUUR0000SA0
-    L = B["L"]; n = ym_idx(L["s"], new_last) + 1
-    spy, ief, bil, gld = month_tr("SPY")[0] or {}, month_tr("IEF")[0] or {}, month_tr("BIL")[0] or {}, month_tr("GC=F")[0] or {}
-    def mret(m, k): return m[k] / m[ym_add(k, -1)] - 1 if k in m and ym_add(k, -1) in m else None
-    while len(L["stock"]) < n:
-        k = ym_add(L["s"], len(L["stock"]))
-        for key, m, sc in (("stock", spy, 1e4), ("bond", ief, 1e4), ("cash", bil, 1e5), ("gold", gld, 1e4)):
-            r = mret(m, k); L[key].append(int(round((r if r is not None else 0) * sc)))
+    # 美國長期歷史：2026-10 起是這支程式接的，每次重算；以前的底稿不動
+    for key in lret:
+        for k in months:
+            i = ym_idx(L["s"], k)
+            if "2026-10" <= k <= new_last and k in lret[key]: L[key][i:i + 1] = [lret[key][k]]
     ucpi = month_last(off_rows(UCPI_F)); wait, gap = level_fix(L["cpi"], L["s"], ucpi, win0, new_last)
     if not ucpi: est.append("美國 CPI（還沒有官方檔可核對，先用網站上的數字和最近 12 個月平均）")
     elif wait: est.append("美國 CPI %s（還沒拿到官方數字，用最近 12 個月平均）" % "、".join(wait))
