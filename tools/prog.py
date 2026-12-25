@@ -13,7 +13,7 @@ import json, os, sys, time, csv, glob, io, re, shutil, zipfile, gzip, base64, da
 try: sys.stdout.reconfigure(errors="replace")
 except Exception: pass
 
-VERSION = "2026-12-24a"
+VERSION = "2026-12-25a"
 REPO = "casper1122-cyber/app-install"
 PAGES = "https://casper1122-cyber.github.io/app-install/"
 HOME = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "資產配置資料更新")
@@ -124,7 +124,7 @@ STATE = jload(STATE_F, {})
 BUILTIN = {"items": [
   {"id": "prices", "name": "股票、ETF、債券、黃金價格和配息", "every": 1, "how": "yahoo"},
   {"id": "fx", "name": "美元兌台幣匯率", "every": 1, "how": "fred", "series": ["DEXTAUS"]},
-  {"id": "uscpi", "name": "美國 CPI、利率", "every": 7, "how": "fred", "series": ["CPIAUCSL", "TB3MS", "GS10"]},
+  {"id": "uscpi", "name": "美國 CPI、利率", "every": 7, "how": "fred", "series": ["CPIAUCSL"]},
   {"id": "twdep", "name": "台灣五大銀行存款利率", "every": 30, "how": "twdep"},
   {"id": "twcpi", "name": "台灣消費者物價指數（CPI）", "every": 30, "how": "twcpi"},
   {"id": "rate", "name": "評級用的回測資料（整理後放上網站）", "every": 1, "how": "rate", "after": ["prices", "fx", "uscpi", "twdep", "twcpi"]},
@@ -176,54 +176,122 @@ def h_files(it):
     if bad: raise RuntimeError("、".join(bad))
     return "%d 個檔案" % len(it.get("files", []))
 
-# 聯準會（FRED）抓不到就換備用來源：匯率用 Yahoo、美國 CPI 用美國勞工統計局（BLS）、利率用 Yahoo 的公債殖利率
-# 只抓最近 6 年（底稿已經有更早的歷史），檔案小、比較不會逾時
-def fred_alt(sid):
-    rows = []
-    if sid in ("DEXTAUS", "TB3MS", "GS10"):
-        y = yahoo({"DEXTAUS": "TWD=X", "TB3MS": "^IRX", "GS10": "^TNX"}[sid], 6)
-        by = {}
-        for d, c in y["days"]: by.setdefault(d[:7], []).append(c)
-        for ym in sorted(by): v = by[ym]; rows.append((ym + "-01", v[-1] if sid == "DEXTAUS" else sum(v) / len(v)))
-        src = "Yahoo"
-    elif sid == "CPIAUCSL":
-        y0 = datetime.date.today().year
-        req = json.dumps({"seriesid": ["CUSR0000SA0"], "startyear": str(y0 - 6), "endyear": str(y0)}).encode("utf-8")
-        j, last = None, None
-        for ep in ("v2", "v1", "v2"):   # 勞工統計局偶爾忙線（503）：換一個入口再試
-            try:
-                r = urllib.request.Request("https://api.bls.gov/publicAPI/%s/timeseries/data/" % ep, data=req, headers=dict(UA, **{"Content-Type": "application/json"}))
-                j = json.loads(urllib.request.urlopen(r, timeout=40).read().decode("utf-8"))
-                if j.get("Results"): break
-            except Exception as e: last = e; time.sleep(3)
-        if not j or not j.get("Results"): raise RuntimeError(str(last)[:40] if last else "沒有資料")
-        for d in j["Results"]["series"][0]["data"]:
-            if d["period"].startswith("M") and d["period"] != "M13": rows.append(("%s-%s-01" % (d["year"], d["period"][1:]), float(d["value"])))
-        rows.sort(); src = "美國勞工統計局 BLS"
-    else: raise RuntimeError("沒有備用來源")
-    if len(rows) < 12: raise RuntimeError("備用來源資料太少")
-    return ("observation_date,%s\n" % sid + "\n".join("%s,%s" % (d, v) for d, v in rows)).encode("utf-8"), src
-FRED_DOWN = [False]   # 這次執行聯準會已經連不上：後面的直接用備用來源，不要每一個都等
+# ---------- 匯率、美國物價：直接用原機關的官方資料（2026-12-25 起，不再經過 FRED 網站和 Yahoo）----------
+# 匯率＝聯準會 H.10 台幣每日匯率；物價＝美國勞工統計局 BLS 的 CUUR0000SA0（沒有季節調整）
+# 網站底稿 2001 年起就是 CUUR0000SA0，不能接有季節調整的 CPIAUCSL，兩種混著接每個月的變動會錯
+# 抓不到就沿用上次存的檔、照實寫到哪一天；不補 0、不改用別的來源
+FX_F, UCPI_F = "H10_TWD.csv", "BLS_CUUR0000SA0.csv"
+def h10_twd():
+    t = fetch("https://www.federalreserve.gov/releases/h10/hist/dat00_ta.htm", 40).decode("utf-8", "replace")
+    if "Taiwan" not in t or "</html>" not in t.lower(): raise RuntimeError("網頁不完整或改版")
+    mon = {x: i for i, x in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(), 1)}
+    rows = {}
+    for d, mo, y, v in re.findall(r"<th[^>]*>\s*(\d{1,2})-([A-Z]{3})-(\d{4}|\d{2})\s*</th>\s*<td[^>]*>\s*([\d.]+|ND)\s*</td>", t):
+        if v != "ND": rows[datetime.date(int(y) if len(y) == 4 else 2000 + int(y), mon[mo], int(d)).isoformat()] = float(v)   # ND＝休市沒有報價，留空
+    if len(rows) < 5000 or not all(15 < v < 60 for v in rows.values()): raise RuntimeError("網頁格式變了，讀到 %d 天" % len(rows))
+    return rows
+def bls_cpi():
+    y0 = datetime.date.today().year; j, last = None, None
+    req = json.dumps({"seriesid": ["CUUR0000SA0"], "startyear": str(y0 - 6), "endyear": str(y0)}).encode("utf-8")
+    for ep in ("v2", "v1", "v2"):   # 勞工統計局偶爾忙線（503）：換一個入口再試
+        try:
+            r = urllib.request.Request("https://api.bls.gov/publicAPI/%s/timeseries/data/" % ep, data=req, headers=dict(UA, **{"Content-Type": "application/json"}))
+            j = json.loads(urllib.request.urlopen(r, timeout=40).read().decode("utf-8"))
+            if (j.get("Results") or {}).get("series"): break
+        except Exception as e: last = e
+        j = None; time.sleep(3)
+    if not j: raise RuntimeError(str(last)[:40] if last else "沒有資料")
+    s = j["Results"]["series"][0]; rows = {}
+    if s.get("seriesID") != "CUUR0000SA0": raise RuntimeError("回傳的不是 CUUR0000SA0")
+    for d in s["data"]:
+        if not re.match(r"M(0[1-9]|1[0-2])$", d["period"]): continue
+        try: rows["%s-%s-01" % (d["year"], d["period"][1:])] = float(d["value"])
+        except ValueError: pass   # 「-」＝官方沒有公布（例如 2025-10），留空
+    if len(rows) < 48: raise RuntimeError("資料太少，只有 %d 個月" % len(rows))
+    return rows
+def off_rows(f):   # 上次存的官方資料：{日期: 數值}
+    p, out = os.path.join(CACHE, f), {}
+    if not os.path.exists(p): return out
+    for row in csv.reader(open(p, encoding="utf-8")):
+        if len(row) > 1 and re.match(r"\d{4}-\d{2}-\d{2}$", row[0]): out[row[0]] = float(row[1])
+    return out
+OFFICIAL = {"DEXTAUS": ("聯準會 H.10 匯率", FX_F, h10_twd), "CPIAUCSL": ("美國勞工統計局 BLS 物價", UCPI_F, bls_cpi)}   # 左邊是網站資料清單裡的舊代號，先沿用
 def h_fred(it):
-    used = []
+    msg = []
     for sid in it.get("series", []):
-        b, err = None, None
-        cosd = (datetime.date.today() - datetime.timedelta(days=6 * 366)).isoformat()
-        if not FRED_DOWN[0]:
-            if not AUTO: print("  聯準會 " + sid + "…（最多等 30 秒）", flush=True)
-            try: b = fetch("https://fred.stlouisfed.org/graph/fredgraph.csv?id=%s&cosd=%s" % (sid, cosd), 30)
-            except Exception as e: err = e; FRED_DOWN[0] = True
-        if not AUTO and b is None: print("  聯準會連不上，改用備用來源 " + sid, flush=True)
-        if b is not None and b"," not in b[:100]: b = None
-        if b is None:
-            try: b, src = fred_alt(sid); used.append(sid + " 用" + src)
-            except Exception as e2:
-                # 美國 CPI、利率每個月才變一次：兩邊都抓不到就先用估計值（評級會用最近 12 個月平均補），超過 3 個月才算失敗
-                if sid != "DEXTAUS" and stale_days(it) < 95 and os.path.exists(os.path.join(CACHE, "FRED_%s.csv" % sid)) or (sid != "DEXTAUS" and not os.path.exists(os.path.join(CACHE, "FRED_%s.csv" % sid)) and stale_days(it) < 95):
-                    raise Estimate(sid + " 今天抓不到（聯準會、勞工統計局都沒回應），先用估計值，明天再試")
-                raise RuntimeError(sid + " 聯準會和備用來源都抓不到（%s；%s），明天會再試" % (str(err)[:30], str(e2)[:30]))
-        open(os.path.join(CACHE, "FRED_%s.csv" % sid), "wb").write(b)
-    return "、".join(it.get("series", [])) + ("（" + "、".join(used) + "）" if used else "")
+        if sid not in OFFICIAL: continue   # 清單裡的 TB3MS、GS10 抓了也沒有任何地方用到，不再抓
+        name, f, fn = OFFICIAL[sid]
+        if not AUTO: print("  " + name + "…", flush=True)
+        old = off_rows(f)
+        try:
+            rows = fn()
+            if old and max(rows) < max(old): raise RuntimeError("抓到的比上次還舊")
+        except Exception as e:
+            t = "%s今天抓不到（%s），%s，明天再試" % (name, str(e)[:40], "沿用上次存的（到 %s）" % max(old) if old else "還沒有存過的資料")
+            if sid != "DEXTAUS" and stale_days(it) < 95: raise Estimate(t)   # 物價每個月才變一次，超過 3 個月才算失敗
+            raise RuntimeError(t)
+        p = os.path.join(CACHE, f)
+        with open(p + ".tmp", "w", encoding="utf-8") as o: o.write("observation_date,value\n" + "".join("%s,%s\n" % (d, rows[d]) for d in sorted(rows)))
+        os.replace(p + ".tmp", p)
+        msg.append("%s到 %s" % (name, max(rows)))
+    return "、".join(msg)
+
+# ---------- 台股每日收盤：證交所、櫃買中心的政府開放資料（data.gov.tw 登記的下載連結）----------
+# 官方檔只給最新一天，所以每天存一份慢慢累積；兩個市場各記自己的資料日期。以前的歷史和配息還是 Yahoo（上市沒有免費的除權息結果）
+TW_F, TW_SKIP = "tw_close.json", {}
+TW_SRC = {"twse": ("證交所", "https://www.twse.com.tw/exchangeReport/STOCK_DAY_ALL?response=open_data", "日期", "證券代號", "收盤價"),
+          "tpex": ("櫃買中心", "https://www.tpex.org.tw/web/stock/aftertrading/otc_quotes_no1430/stk_wn1430_result.php?l=zh-tw&se=EW&o=data", "資料日期", "代號", "收盤"),
+          "twii": ("證交所加權指數", "https://www.twse.com.tw/exchangeReport/FMTQIK?response=open_data", "日期", None, "發行量加權股價指數")}
+def tw_key(sym):
+    if sym == "^TWII": return "twii", "^TWII"
+    c, _, x = sym.rpartition("."); return ("twse", c) if x == "TW" else ("tpex", c) if x == "TWO" else (None, None)
+def tw_official(syms):   # 回傳抓不到的市場
+    db = jload(os.path.join(CACHE, TW_F), {}); want, bad = {}, []
+    for s in syms:
+        m, c = tw_key(s)
+        if m: want.setdefault(m, set()).add(c)
+    for m, codes in want.items():
+        name, url, cd, cc, cp = TW_SRC[m]
+        try:
+            new, n = {}, 0
+            for r in csv.DictReader(io.StringIO(fetch(url, 60).decode("utf-8-sig"))):
+                ds = re.match(r"(\d{3})(\d{2})(\d{2})$", (r.get(cd) or "").strip())
+                if not ds or r.get(cp) is None: raise RuntimeError("檔案格式變了")
+                d = datetime.date(int(ds.group(1)) + 1911, int(ds.group(2)), int(ds.group(3))).isoformat()
+                c = r[cc].strip() if cc else "^TWII"; n += 1
+                day = new.setdefault(d, {})
+                if c not in codes: continue
+                if c in day: raise RuntimeError("同一天有兩筆 " + c)
+                try: v = float(r[cp].replace(",", ""))
+                except ValueError: v = None   # 當天沒有成交，留空
+                day[c] = v if v and v > 0 else None
+            if not n or max(new) > datetime.date.today().isoformat() or (cc and (n < 300 or len(new) != 1)): raise RuntimeError("檔案內容不對，%d 列" % n)
+            for d in new: db.setdefault(m, {}).setdefault(d, {}).update(new[d])
+        except Exception as e: bad.append("%s（%s）" % (name, str(e)[:40]))
+    jsave(os.path.join(CACHE, TW_F), db)
+    return bad
+def tw_merge(sym, y):   # 官方收盤疊到 Yahoo 歷史上：同一天用官方的，Yahoo 缺的日子補上
+    m, c = tw_key(sym)
+    off = {d: v[c] for d, v in (jload(os.path.join(CACHE, TW_F), {}).get(m) or {}).items() if v.get(c)} if m else {}
+    if not off or not y.get("days"): return y
+    days = {d: v for d, v in y["days"]}; first = min(days); skip = []
+    for d in sorted(off):
+        if d < first: continue
+        v = off[d]
+        for s, k in (y.get("splits") or {}).items():
+            if s > d: v /= k   # Yahoo 的歷史會照股票分割往回調整，官方是當天的原始價
+        if d in days: ok = abs(v / days[d] - 1) <= 0.005
+        else:
+            p = max(x for x in days if x < d); dv = sum(a for x, a in y["divs"].items() if p < x <= d)
+            ok = abs((v + dv) / days[p] - 1) <= 0.11   # 台股一天最多漲跌 10%；超過多半是分割還沒登錄，先不用
+        if ok: days[d] = v
+        else: skip.append(d)
+    if skip: TW_SKIP[sym] = skip
+    else: TW_SKIP.pop(sym, None)
+    return dict(y, days=[[d, days[d]] for d in sorted(days)])
+def tw_asof():   # 兩個市場各自的資料日期
+    db = jload(os.path.join(CACHE, TW_F), {})
+    return {m: TW_SRC[m][0] + "，到 " + max(v) for m, v in db.items() if v}
 
 YHOSTS = ["query2", "query1"]
 def yahoo(sym, years=4):
@@ -240,7 +308,10 @@ def yahoo(sym, years=4):
             for v in ((j.get("events") or {}).get("dividends") or {}).values():
                 d = datetime.datetime.fromtimestamp(v["date"] + 8 * 3600, datetime.timezone.utc).date().isoformat(); divs[d] = divs.get(d, 0) + v["amount"]
             if not days: raise ValueError("沒有資料")
-            return {"days": days, "divs": divs}
+            splits = {}
+            for v in ((j.get("events") or {}).get("splits") or {}).values():
+                if v.get("numerator") and v.get("denominator"): splits[datetime.datetime.fromtimestamp(v["date"] + 8 * 3600, datetime.timezone.utc).date().isoformat()] = v["numerator"] / v["denominator"]
+            return {"days": days, "divs": divs, "splits": splits}
         except Exception as e: last = e
     raise last
 def h_yahoo(it):
@@ -253,8 +324,9 @@ def h_yahoo(it):
             if not AUTO: print("  [%d/%d] %s" % (i, len(syms), s))
         except Exception as e: bad.append(s)
         time.sleep(0.25)
-    if len(bad) > 3: raise RuntimeError("失敗 %d 檔：%s" % (len(bad), ",".join(bad[:8])))
-    return "%d 檔" % (len(syms) - len(bad)) + ("（%s 沒抓到，下次再試）" % ",".join(bad) if bad else "")
+    twbad = tw_official(syms); tw = "；台股官方收盤：" + "、".join(tw_asof().values()) + ("；今天沒抓到 " + "、".join(twbad) if twbad else "")
+    if len(bad) > 3: raise RuntimeError("失敗 %d 檔：%s" % (len(bad), ",".join(bad[:8])) + tw)
+    return "%d 檔" % (len(syms) - len(bad)) + ("（%s 沒抓到，下次再試）" % ",".join(bad) if bad else "") + tw
 
 DL = [os.path.join(os.path.expanduser("~"), "Downloads"), os.path.join(os.path.expanduser("~"), "下載")]
 def newest(patterns, days=7):
@@ -311,7 +383,8 @@ def rate_base():
 def ym_add(ym, k): y, m = int(ym[:4]), int(ym[5:7]) - 1 + k; return "%04d-%02d" % (y + m // 12, m % 12 + 1)
 def ym_idx(base, ym): return (int(ym[:4]) - int(base[:4])) * 12 + int(ym[5:7]) - int(base[5:7])
 def ycache(sym):
-    return jload(os.path.join(CACHE, "y_" + re.sub(r"[^A-Za-z0-9.=^-]", "_", sym) + ".json"), None)
+    y = jload(os.path.join(CACHE, "y_" + re.sub(r"[^A-Za-z0-9.=^-]", "_", sym) + ".json"), None)
+    return tw_merge(sym, y) if y else y
 def month_tr(sym, wht=0, fix=False, twii=None):
     y = ycache(sym)
     if not y: return None, None
@@ -319,10 +392,13 @@ def month_tr(sym, wht=0, fix=False, twii=None):
     tw = {}
     if fix and twii: tw = {d: c for d, c in twii["days"]}
     tr, out, prev, lastday = 1.0, {}, None, None
+    dq = sorted(divs.items())
     rets = []
     for i, (d, c) in enumerate(days):
+        dv = 0
+        while dq and dq[0][0] <= d: dv += dq.pop(0)[1]   # 除息日剛好沒有價格：算到下一個有價格的日子，不要漏掉
         if prev is None: prev = c; out[d[:7]] = tr; lastday = d; continue
-        r = (c + divs.get(d, 0) * (1 - wht)) / prev - 1
+        r = (c + dv * (1 - wht)) / prev - 1
         rets.append([d, r]); prev = c
     if fix and tw:   # 台股 ETF 配息日資料錯誤：跟加權指數差超過 3.5%、前後沒有抵銷 → 用指數的漲跌
         tdays = sorted(tw); tret = {}
@@ -332,16 +408,28 @@ def month_tr(sym, wht=0, fix=False, twii=None):
             if abs(dif[i]) > 0.035 and abs(sum(dif[i:i + 6])) > 0.03 and abs(sum(dif[max(0, i - 5):i + 6])) > 0.03 and rets[i][0] in tret: rets[i][1] = tret[rets[i][0]]
     for d, r in rets: tr *= 1 + r; out[d[:7]] = tr; lastday = d
     return out, lastday
-def fred_monthly(sid, how="last"):
-    f = os.path.join(CACHE, "FRED_%s.csv" % sid)
-    if not os.path.exists(f): return {}
-    m = {}
-    for row in csv.reader(open(f, encoding="utf-8")):
-        if len(row) < 2 or not re.match(r"\d{4}-\d{2}-\d{2}", row[0]): continue
-        try: v = float(row[1])
-        except ValueError: continue
-        m.setdefault(row[0][:7], []).append(v)
-    return {k: (v[-1] if how == "last" else sum(v) / len(v)) for k, v in m.items()}
+def month_last(rows): return {d[:7]: rows[d] for d in sorted(rows)}   # 每個月最後一筆
+def fx_monthly():   # 月底匯率；最後一個月要等到最後一個上班日（或下個月）的報價出來才算
+    rows = off_rows(FX_F); m = month_last(rows)
+    if rows:
+        e = datetime.date.fromisoformat(max(rows)); x = e + datetime.timedelta(days=1)
+        while x.weekday() > 4: x += datetime.timedelta(days=1)
+        if x.month == e.month: m.pop(max(m))
+    return m
+def level_fix(r, s, lv, k0, k1):   # 每月變動（十萬分之一）照官方指數更正 k0～k1；回傳（還沒公布的月份, 官方沒有公布的月份）
+    base, acc, wait, gap = lv.get(ym_add(k0, -1)), 1.0, [], []
+    k = k0
+    while k <= k1:
+        i = ym_idx(s, k)
+        if k in lv:
+            if base: v = int(round((lv[k] / base / acc - 1) * 1e5)); r[i:i + 1] = [v]   # 前面有缺月時，合計一定等於官方數字
+            elif i >= len(r): raise RuntimeError("美國物價缺 %s 以前的資料，這次不更新" % k)
+            base, acc = lv[k], 1.0; gap += wait; wait = []
+        else:
+            if i >= len(r): r.append(int(round(sum(r[-12:]) / 12)))
+            acc *= 1 + r[i] / 1e5; wait.append(k)
+        k = ym_add(k, 1)
+    return wait, gap
 def tw_cpi():
     f = os.path.join(CACHE, "twcpi.csv"); out = {}
     if not os.path.exists(f): return out
@@ -394,11 +482,12 @@ def h_rate(it):
     old_last = B["last"]
     today = datetime.date.today()
     target = ym_add(today.strftime("%Y-%m"), -1)   # 上個月（已經結束的最後一個月）
-    fxm = fred_monthly("DEXTAUS")
+    fxm = fx_monthly()
     twii = ycache("^TWII")
     # 新的「最後一個月」：匯率和大部分的產品都有那個月月底的資料
     if target not in fxm: target = ym_add(target, -1)
-    win0 = ym_add(old_last, -23)
+    # 每次重算最近 24 個月。2024-10、11 以前用 Yahoo 匯率算完就滑出 24 個月、停在錯的值，所以起點先保留到 2024-10（最多往回 36 個月）
+    win0 = min(ym_add(old_last, -23), max("2024-10", ym_add(old_last, -35)))
     est = []
     months = []
     k = win0
@@ -451,26 +540,32 @@ def h_rate(it):
         if k in cpi and ym_add(k, -1) in cpi: B["cpi"].append(int(round((cpi[k] / cpi[ym_add(k, -1)] - 1) * 100000)))
         else: B["cpi"].append(int(round(sum(B["cpi"][-12:]) / 12))); est.append("台灣 CPI（還沒公布，用最近 12 個月平均）")
     # 匯率
-    n = ym_idx(B["fxs"], new_last) + 1
-    while len(B["fxr"]) < n:
-        k = ym_add(B["fxs"], len(B["fxr"])); B["fxr"].append(int(round(fx_ret.get(k, 0) * 100000)))
-        if k not in fx_ret: est.append("匯率")
-    # 美國長期歷史：股票用 SPY、債券用 IEF、現金用 BIL、黃金用期貨、通膨用 CPIAUCSL
+    nofx = []
+    for k in months:   # 重算的月份都照官方匯率重寫，跟上面美元資產用的一致
+        if k > new_last: break
+        i = ym_idx(B["fxs"], k)
+        if k in fx_ret: B["fxr"][i:i + 1] = [int(round(fx_ret[k] * 100000))]
+        elif i >= len(B["fxr"]): raise RuntimeError("還沒有 %s 的官方匯率，這次不更新" % k)
+        else: nofx.append(k)
+    if nofx: est.append("匯率 %s（沒有官方數字可核對，沿用舊的）" % (nofx[0] if len(nofx) == 1 else nofx[0] + "～" + nofx[-1]))
+    # 美國長期歷史：股票用 SPY、債券用 IEF、現金用 BIL、黃金用期貨、通膨用 BLS 的 CUUR0000SA0
     L = B["L"]; n = ym_idx(L["s"], new_last) + 1
     spy, ief, bil, gld = month_tr("SPY")[0] or {}, month_tr("IEF")[0] or {}, month_tr("BIL")[0] or {}, month_tr("GC=F")[0] or {}
-    ucpi = fred_monthly("CPIAUCSL")
     def mret(m, k): return m[k] / m[ym_add(k, -1)] - 1 if k in m and ym_add(k, -1) in m else None
     while len(L["stock"]) < n:
         k = ym_add(L["s"], len(L["stock"]))
         for key, m, sc in (("stock", spy, 1e4), ("bond", ief, 1e4), ("cash", bil, 1e5), ("gold", gld, 1e4)):
             r = mret(m, k); L[key].append(int(round((r if r is not None else 0) * sc)))
-        c = mret(ucpi, k)
-        if c is None: c = sum(L["cpi"][-12:]) / 12 / 1e5; est.append("美國 CPI（還沒公布）")
-        L["cpi"].append(int(round(c * 1e5)))
+    ucpi = month_last(off_rows(UCPI_F)); wait, gap = level_fix(L["cpi"], L["s"], ucpi, win0, new_last)
+    if not ucpi: est.append("美國 CPI（還沒有官方檔可核對，先用網站上的數字和最近 12 個月平均）")
+    elif wait: est.append("美國 CPI %s（還沒拿到官方數字，用最近 12 個月平均）" % "、".join(wait))
+    if gap: est.append("美國 CPI %s（官方沒有公布，用估計；跟下個月合計等於官方數字）" % "、".join(gap))
     B["mort"] = mort_series(new_last, B.get("mort"))
     if not B["mort"]: B.pop("mort"); est.append("房貸利率（沒有五大銀行利率檔）")
     B["last"] = new_last; B["v"] = today.isoformat()
-    B["upd"] = {"at": datetime.datetime.now().isoformat(timespec="minutes"), "from": old_last, "est": sorted(set(est)), "bad": sorted(set(bad))}
+    B["upd"] = {"at": datetime.datetime.now().isoformat(timespec="minutes"), "from": old_last, "est": sorted(set(est)), "bad": sorted(set(bad)),
+        "src": dict({n: OFFICIAL[s][0] + "，到 " + max(off_rows(OFFICIAL[s][1])) for n, s in (("fx", "DEXTAUS"), ("uscpi", "CPIAUCSL")) if off_rows(OFFICIAL[s][1])}, **tw_asof())}
+    if TW_SKIP: B["upd"]["twskip"] = dict(TW_SKIP)   # 官方價跟 Yahoo 對不上、先不用的日子
     js = json.dumps(B, ensure_ascii=False, separators=(",", ":"))
     open(os.path.join(CACHE, "rate_latest.json"), "w", encoding="utf-8").write(js)
     gh_put("rate/latest.json", js.encode("utf-8"), "資料自動更新：回測資料到 " + new_last)
