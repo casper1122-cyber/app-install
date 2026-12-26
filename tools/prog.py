@@ -13,7 +13,7 @@ import json, os, sys, time, csv, glob, io, re, shutil, zipfile, gzip, base64, da
 try: sys.stdout.reconfigure(errors="replace")
 except Exception: pass
 
-VERSION = "2026-12-26b"
+VERSION = "2026-12-26c"
 REPO = "casper1122-cyber/app-install"
 PAGES = "https://casper1122-cyber.github.io/app-install/"
 HOME = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "資產配置資料更新")
@@ -723,18 +723,29 @@ def tw_list():
             out.append({"c": m.group(1), "n": m.group(2).strip(), "since": td[2], "mk": mk, "ind": td[4]})
     if len(out) < 1000: raise RuntimeError("股票清單只抓到 %d 檔（證交所網站可能改版）" % len(out))
     return out
+YSHORT = set()   # Yahoo 用「全部期間」問不到月線的股票（上市時間短）
 def ymonth(sym):
-    url = "https://query1.finance.yahoo.com/v8/finance/chart/%s?range=max&interval=1mo&events=div%%2Csplit" % urllib.parse.quote(sym)
+    # 上市時間短的台股，Yahoo 用 range=max 問月線會改給週線、日線、每小時（12-26 查到 346 檔），月底價差幾天、每小時的還沒有還原價；
+    # 要看它寫的 dataGranularity，不是 1mo 就改用起訖日期再問一次；還不是月線就當作沒抓到。（不能全部改用起訖日期：其他股票會多 1 個月）
+    base = "https://query1.finance.yahoo.com/v8/finance/chart/%s?" % urllib.parse.quote(sym)
+    tail = "&interval=1mo&events=div%2Csplit"; url = base + "range=max" + tail
     last = None
     for host in YHOSTS[:]:
         try:
             j = json.loads(fetch(url.replace("query1", host), 30).decode("utf-8"))["chart"]["result"][0]
+            again = (j.get("meta") or {}).get("dataGranularity") != "1mo"
+            if again:
+                time.sleep(0.4)
+                j = json.loads(fetch((base + "period1=0&period2=%d" % time.time() + tail).replace("query1", host), 30).decode("utf-8"))["chart"]["result"][0]
+                g = (j.get("meta") or {}).get("dataGranularity")
+                if g != "1mo": raise RuntimeError("Yahoo 不給 %s 的月線（給的是 %s）" % (sym, g))
             ts = j.get("timestamp") or []; q = j["indicators"]["quote"][0]
             adj = ((j["indicators"].get("adjclose") or [{}])[0]).get("adjclose") or []
             rows = []
             for i, t in enumerate(ts):
                 c = (q.get("close") or [None] * len(ts))[i]; a = adj[i] if i < len(adj) else None; v = (q.get("volume") or [None] * len(ts))[i]
                 if c: rows.append([datetime.datetime.fromtimestamp(t + 8 * 3600, datetime.timezone.utc).strftime("%Y-%m"), round(c, 4), round(a, 4) if a else None, int(v or 0)])
+            if again and rows: YSHORT.add(sym)
             return rows
         except Exception as e: last = e
     if last and "404" in str(last): return []
@@ -815,12 +826,13 @@ def tpex_px(day):   # 櫃買那一天全部上櫃股票的收盤價（day＝YYYY
     return o
 # 這一包股價能不能用：上個月的月底價要跟證交所、櫃買的正式收盤價一樣
 #   月初幾天 Yahoo 的上月收盤還沒定案（12-01 抓的 80 檔有 65 檔跟正式收盤價不同），那種包不能拿來算
+def not_month(rs):   # 一個月有好幾列＝舊版程式存下來的週線、日線、每小時（最後一個月本來就可能多一列）
+    return bool(rs) and len({x[0] for x in rs}) < len(rs) - 1
 def pack_bad(rows, off, ym):   # → (不合的檔數, 有比的檔數)
     bad = n = 0
     for c, rs in rows.items():
         if c not in off or not rs: continue
-        ms = [x[0] for x in rs]
-        if len(set(ms)) < len(ms) - 1: continue   # Yahoo 對這檔給的是週線，月底價本來就會差幾天
+        if not_month(rs): continue   # 舊的週線列：不能比，也不能用，h_twstk 會重抓成月線再比
         p = [x[1] for x in rs if x[0] == ym]; n += 1
         if not p or abs(p[-1] / off[c] - 1) > 0.005: bad += 1
     return bad, n
@@ -860,7 +872,8 @@ def tw_events(today):   # → [[代號, 停止買賣日, 恢復買賣日, 停止
                 if p0 > 0 and ref > 0: out.append([g[1], sd, d, p0, ref])
         if n < least: raise RuntimeError("%s %s 只有 %d 筆，至少要有 %d 筆" % (w, k, n, least))
     return sorted(out, key=lambda e: (e[2], e[0]))
-def tw_exdiv(today, evs):   # 官方除權息：有分割、減資的股票在前後幾個月剛好也除權息的 → {代號: {月: 除權息前收盤 ÷ 參考價}}
+def tw_exdiv(today, evs, full=()):   # 官方除權息：有分割、減資的股票在前後幾個月剛好也除權息的；full 裡的股票每個月都要 → {代號: {月: 除權息前收盤 ÷ 參考價}}
+    full = set(full)
     want, out = {}, {}
     for c, sd, rd, *_ in evs:
         for k in range(-4, 2): want.setdefault(c, set()).add(ym_add(rd[:7], k))
@@ -879,13 +892,13 @@ def tw_exdiv(today, evs):   # 官方除權息：有分割、減資的股票在�
             if None in ix: raise RuntimeError("%s除權息欄位改了" % w)
             for r in D:
                 c, p, q = [str(r[i]).strip().replace(",", "") for i in ix]
-                if c not in want: continue
+                if c not in want and c not in full: continue
                 g = re.match(r"^(\d{2,3})\D(\d\d)\D(\d\d)", str(r[0]).strip())
                 if not g: raise RuntimeError("%s除權息日期格式改了：%s" % (w, r[0]))
                 ym = "%d-%s" % (int(g.group(1)) + 1911, g.group(2))
                 try: p, q = float(p), float(q)
                 except ValueError: continue
-                if ym in want[c] and p > 0 and q > 0: o = out.setdefault(c, {}); o[ym] = round(o.get(ym, 1) * p / q, 6)
+                if (c in full or ym in want[c]) and p > 0 and q > 0: o = out.setdefault(c, {}); o[ym] = round(o.get(ym, 1) * p / q, 6)
         if n < least: raise RuntimeError("%s除權息只有 %d 筆，至少要有 %d 筆" % (w, n, least))
     return out
 def ev_fix(rows, evs, P, last, X=None):
@@ -894,7 +907,6 @@ def ev_fix(rows, evs, P, last, X=None):
     #  Yahoo 的錯有三種：完全沒還原、漏算退還的現金（或把它當成配息）、還原到前一個月（前一個月多一個假的大跌，這個月再多一個假的大漲）
     #  跟官方差不到 1% 就是對的，不動；前後月只改「跟這次分割減資一起錯」的
     X = X or {}; ad = {r[0]: r[2] for r in rows if r[2]}
-    wk = len({r[0] for r in rows}) < len(rows) - 1   # Yahoo 給週線的股票，月底價本來就差幾天，差 10% 以上才算分割錯
     out, chk, chg, skip = {}, 0, 0, 0
     yh = lambda u: math.log(ad[u] / ad[ym_add(u, -1)]) if u in ad and ym_add(u, -1) in ad else None   # Yahoo 這個月含息的對數報酬
     for sd, rd, pre, ref in evs:
@@ -905,16 +917,30 @@ def ev_fix(rows, evs, P, last, X=None):
             if not q: skip += 1
             elif y is not None:
                 chk += 1; t = math.log(q / ref * pre / p0 * X.get(m, 1)); de = y - t
-                hit = abs(de) >= (0.1 if wk else 0.01); out[m] = math.exp(t if hit else y) - 1
+                hit = abs(de) >= 0.01; out[m] = math.exp(t if hit else y) - 1
         near = [ym_add(m, 1)]; u = min(sm, ym_add(m, -1))
         while u < m: near.append(u); u = ym_add(u, 1)
         for u in near:
             y = yh(u); a, b = (px(ym_add(u, -1)), px(u)) if u < m else (P(m), P(u))
             if u > last or u in out or y is None or not a or not b or (de is not None and not hit): continue
             t = math.log(b / a * X.get(u, 1)); dc = y - t; pair = de is not None and abs(dc + de) < 0.02
-            if abs(dc) >= (0.1 if wk else 0.02) and (pair or (u < m and dc < 0)): out[u] = math.exp(t) - 1; hit = True
+            if abs(dc) >= 0.02 and (pair or (u < m and dc < 0)): out[u] = math.exp(t) - 1; hit = True
         chg += hit
     return out, chk, chg, skip
+def off_fix(d, evs, P, last, X, out):
+    # 上市時間短的股票（Yahoo 不直接給月線的那批）：上市櫃以後每個月都用官方收盤價＋官方除權息核對，差 0.5% 以上改用官方的
+    #  （0.5% 跟「股價包能不能用」同一把尺；Yahoo 對這批有整個月不動、月底價不是最後交易日的錯）
+    #  d: {月: Yahoo 還原價}；out: ev_fix 已經核對過的月份，不再動，分割減資才不會算兩次；→ ({月: 報酬}, 第一個能核對的月, 核對次數, 改正次數)
+    #  從 Yahoo 有資料的那個月開始：代號重新使用的股票（例如 2432），不會接到舊公司的官方價
+    r, first, chk, chg = {}, "", 0, 0; skip = {e[1][:7] for e in evs}; u = min(d)
+    while u < last:
+        p, u = u, ym_add(u, 1); a, b = P(p), P(u)
+        if not a or not b: continue   # 興櫃時期沒有官方收盤價，留 Yahoo 的
+        first = first or u
+        if u in out or u in skip or p not in d or u not in d: continue
+        t = math.log(b / a * X.get(u, 1)); y = math.log(d[u] / d[p]); hit = abs(y - t) >= 0.005
+        r[u] = math.exp(t if hit else y) - 1; chk += 1; chg += hit
+    return r, first, chk, chg
 def stk_clean(d, rawc, ymadd, sure=None):
     # 每月還原報酬，去掉明顯的資料錯誤：
     #  台股每天漲跌最多 10%（2015 年以前 7%），一個月漲超過 160% 或跌超過 62% 很少見；遇到這種月份：
@@ -939,28 +965,33 @@ def stk_clean(d, rawc, ymadd, sure=None):
             g *= 1 + r[ms[j]]
             if 0.5 < g < 1.5: rev = j; break
         if rev is not None:
-            for j in range(i, rev + 1): r[ms[j]] = None
+            for j in range(i, rev + 1):
+                if ms[j] not in sure: r[ms[j]] = None   # 跟官方核對過的月份不清
             fix += 1
         elif v > 5: r[k] = None; fix += 1
     return r, fix
-def stk_build(packs, snap, lst, model, last, raw=None, ev=None, P=None, cnt=None, X=None):
+def stk_build(packs, snap, lst, model, last, raw=None, ev=None, P=None, cnt=None, X=None, short=()):
     # packs: {code: [[ym, close, adjclose, volume], ...]}；snap: 證交所某月 {'px':{f,r},'pe':{f,r}}；lst: 清單；last: 要對齊到的最後一個月（App 回測資料的最後一個月）
     def ymadd(ym, k): y, m = int(ym[:4]), int(ym[5:7]) - 1 + k; return "%04d-%02d" % (y + m // 12, m % 12 + 1)
     L = {x["c"]: x for x in lst}
-    # ev: {代號: [[停止買賣日, 恢復買賣日, 停止前收盤, 恢復參考價], ...]}；P(代號, 月): 官方月底收盤；cnt: 回報核對次數
-    S = {}; R = {}; FIX = {}; VOL0 = {}; CUT = {}
+    # ev: {代號: [[停止買賣日, 恢復買賣日, 停止前收盤, 恢復參考價], ...]}；P(代號, 月): 官方月底收盤；cnt: 回報核對次數；short: Yahoo 不直接給月線、要逐月跟官方核對的代號
+    S = {}; R = {}; FIX = {}; VOL0 = {}; CUT = {}; OFM = {}
     raw = raw or {}
     for c, rows in packs.items():
-        d = {}; z = 0
+        d = {}; vm = {}
         for ym, cl, ac, vol in rows:
             if ac and ac > 0 and ym <= last: d[ym] = ac
-            if ymadd(last, -11) <= ym <= last and not vol: z += 1
+            if ymadd(last, -11) <= ym <= last: vm[ym] = vm.get(ym, 0) + (vol or 0)
         if len(d) >= 2:
             sure = None
             if ev and c in ev:
                 sure, n1, CUT[c], n3 = ev_fix(rows, ev[c], lambda u: P(c, u), last, (X or {}).get(c))
                 if cnt is not None: cnt["chk"] = cnt.get("chk", 0) + n1; cnt["chg"] = cnt.get("chg", 0) + CUT[c]; cnt["skip"] = cnt.get("skip", 0) + n3
-            S[c] = d; R[c], FIX[c] = stk_clean(d, raw.get(c, {}), ymadd, sure); VOL0[c] = z
+            if c in short and P:
+                r2, OFM[c], n1, n2 = off_fix(d, (ev or {}).get(c, []), lambda u: P(c, u), last, (X or {}).get(c, {}), sure or {})
+                sure = dict(r2, **(sure or {}))
+                if cnt is not None: cnt["sn"] = cnt.get("sn", 0) + 1; cnt["sc"] = cnt.get("sc", 0) + n1; cnt["sg"] = cnt.get("sg", 0) + n2
+            S[c] = d; R[c], FIX[c] = stk_clean(d, raw.get(c, {}), ymadd, sure); VOL0[c] = sum(1 for v in vm.values() if not v)   # 整個月沒成交才算一個月
     # 每月報酬（對數，算風險用）、等權重市場（上市股票的中位數）
     lr = {}
     for c in S:
@@ -987,6 +1018,7 @@ def stk_build(packs, snap, lst, model, last, raw=None, ev=None, P=None, cnt=None
         if FIX[c]: info["fix"] = FIX[c]
         if CUT.get(c): info["cut"] = CUT[c]   # 幾次分割、減資用官方參考價改正過
         if VOL0[c] >= 6: info["stale"] = VOL0[c]   # 最近 12 個月有幾個月沒成交
+        if c in OFM: info["off"] = OFM[c]   # 從這個月起跟官方收盤價核對過；更早（興櫃時期）只有 Yahoo；空白＝還沒有能核對的月份
         info["s"] = ymadd(s0, 1); info["r"] = r
         if len(ok) >= 24:
             ma = sum(b for a, b in ok) / len(ok); sa = sum(a for a, b in ok) / len(ok)
@@ -1010,7 +1042,7 @@ def stk_build(packs, snap, lst, model, last, raw=None, ev=None, P=None, cnt=None
         out[c] = info
     return out
 
-STK_V = 2   # 個股資料算法的版號：改了算法就加 1，下次會重算一次
+STK_V = 3   # 個股資料算法的版號：改了算法就加 1，下次會重算一次
 def h_twstk(it):
     st = STATE.setdefault("_twstk", {}); today = datetime.date.today(); M = it.get("model")
     lm = (today.replace(day=1) - datetime.timedelta(days=1)).strftime("%Y-%m")   # 上個月＝這次要算到的月份
@@ -1019,7 +1051,7 @@ def h_twstk(it):
     # 用網站上「哪一份檔案」來認：任何一份換過、換月、模型或算法改過，才要重算；不看這台電腦自己記的日期
     def sig():
         import hashlib
-        u = {k: v for k, v in site.items() if re.match(r"^(y\d\d\.json\.gz|twse_\d{4}\.json\.gz|tpex_px\.json\.gz|ev\.json\.gz|list\.json)$", k)}
+        u = {k: v for k, v in site.items() if re.match(r"^(y\d\d\.json\.gz|twse_\d{4}\.json\.gz|tpex_px\.json\.gz|ev\.json\.gz|short\.json|list\.json)$", k)}
         return hashlib.sha1(json.dumps([STK_V, lm, M, u], sort_keys=True).encode("utf-8")).hexdigest()
     # 1. 清單（每 30 天更新；大家都用網站上那一份，每一包的範圍才會一樣）
     if "list.json" not in site or not st.get("listAt") or (today - datetime.date.fromisoformat(st["listAt"])).days > 30:
@@ -1063,35 +1095,66 @@ def h_twstk(it):
     # 4. Yahoo 每月股價（100 檔一包）：上個月的月底價跟正式收盤價對不上的那幾包才重抓
     packs = [codes[i:i + 100] for i in range(0, len(codes), 100)]
     pk, wait, late, done_now = {}, [], 0, 0
+    sfx = lambda c, mk: c + (".TW" if mk == "上市" else ".TWO")
+    # Yahoo 不直接給月線的代號：記在網站上、只增加不減少（以後 Yahoo 改給月線了，還是照官方核對，數字才不會跳回去）
+    SH = set(json.loads(tw_local("short.json", site["short.json"]).decode("utf-8"))) if "short.json" in site else set()
+    def put_pack(nm, rows, what):   # 先記代號、再放股價包：中間斷掉，下次也不會漏掉核對
+        new = {c for c, mk in codes if sfx(c, mk) in YSHORT} - SH
+        if new: SH.update(new); tw_put(site, "short.json", json.dumps(sorted(SH)).encode("utf-8"), "上市時間短的股票")
+        tw_put(site, nm, jgz(rows), what)
+    held, tried, miss, inrow = [], 0, 0, 0
     for k, pc in enumerate(packs):
         key = "y%02d" % k; nm = key + ".json.gz"; want = [c for c, _ in pc]
         rows = ungz(tw_local(nm, site[nm])) if nm in site else {}
-        if not pack_ok(rows, want, off, lm):
+        # 舊版程式存的週線列：其他股票都好的話，只重抓這幾檔（不算在一次 3 包裡，第一次執行就全部換好）
+        old = [c for c in rows if not_month(rows[c])]; good = {c: v for c, v in rows.items() if c not in old}
+        if old and pack_ok(rows, want, off, lm):   # 清單換過、範圍往後移時，也要含移到隔壁包的
+            if not AUTO: print("   個股股價 第 %d/%d 包，重抓 %d 檔…" % (k + 1, len(packs), len(old)), flush=True)
+            mkt = dict(codes); lose = []
+            for c in old:
+                if c not in mkt: continue   # 已經不在清單上
+                tried += 1
+                try: good[c] = ymonth(sfx(c, mkt[c])); inrow = 0
+                except Exception:
+                    miss += 1; inrow += 1; lose.append(c)
+                    if inrow >= 5: raise Estimate("Yahoo 現在連不上（連續 %d 檔抓不到），個股股價下次自動接著抓，網站先留原本的" % inrow)
+                time.sleep(0.8)
+            rows = {c: good[c] for c in rows if c in good}
+            if lose: held.append((k, nm, key, rows, lose))   # 有抓不到的先不放，看完全部再決定
+            elif pack_ok(rows, want, off, lm): put_pack(nm, rows, "台股股價 " + key)
+            else: late += 1; wait.append(key); continue
+        elif not pack_ok(rows, want, off, lm):
             if done_now >= limit or late >= 2: wait.append(key); continue
             if not AUTO: print("   個股股價 第 %d/%d 包…" % (k + 1, len(packs)), flush=True)
             rows, bad = {}, 0; done_now += 1
             for c, mk in pc:
-                try: rows[c] = ymonth(c + (".TW" if mk == "上市" else ".TWO"))
+                try: rows[c] = ymonth(sfx(c, mk))
                 except Exception: bad += 1
                 time.sleep(0.8)
             if bad > len(pc) * 0.5: raise RuntimeError("Yahoo 這一包有 %d 檔抓不到，晚點再試" % bad)
             if not pack_ok(rows, want, off, lm): late += 1; wait.append(key); continue   # 還沒定案的不放上網站
-            tw_put(site, nm, jgz(rows), "台股股價 " + key)
+            put_pack(nm, rows, "台股股價 " + key)
         pk.update(rows)
+    if miss > max(2, tried * 0.2): raise Estimate("Yahoo 這次有 %d／%d 檔抓不到，個股股價下次自動接著抓，網站先留原本的" % (miss, tried))
+    for k, nm, key, rows, lose in held:   # 只有零星幾檔抓不到：那幾檔不留週線充數，其他照常更新
+        if pack_ok(dict(rows, **{c: [] for c in lose}), [c for c, _ in packs[k]], off, lm): put_pack(nm, rows, "台股股價 " + key)
+        else: late += 1; wait.append(key)
     if wait: raise Estimate("個股股價還有 %d 包沒有 %s 的定案收盤價%s，網站先留原本的" % (len(wait), lm, "（Yahoo 還沒更新好）" if late else "，下次自動接著抓"))
     lost = [(c, mk) for c, mk in codes if c not in pk]; nolist = 0   # 清單換過，剛好落在兩包中間的
     if len(lost) > 100: raise Estimate("有 %d 檔股票沒有股價，個股資料先不換" % len(lost))
     for c, mk in lost:
-        try: pk[c] = ymonth(c + (".TW" if mk == "上市" else ".TWO"))
+        try: pk[c] = ymonth(sfx(c, mk))
         except Exception: nolist += 1
         time.sleep(0.8)
+    new = {c for c, mk in codes if sfx(c, mk) in YSHORT} - SH
+    if new: SH.update(new); tw_put(site, "short.json", json.dumps(sorted(SH)).encode("utf-8"), "上市時間短的股票")
     # 5. 官方的分割、減資清單（每個月更新）
     EV = json.loads(gzip.decompress(tw_local("ev.json.gz", site["ev.json.gz"])).decode("utf-8")) if "ev.json.gz" in site else {}
-    if EV.get("to") != lm or "x" not in EV:
-        try: e2 = tw_events(today); x2 = tw_exdiv(today, e2)
+    if EV.get("to") != lm or "x" not in EV or SH - set(EV.get("full", [])):
+        try: e2 = tw_events(today); x2 = tw_exdiv(today, e2, SH)
         except Exception as e: raise Estimate("官方的分割、減資清單（或除權息表）這次抓不到（%s），個股資料先不換" % str(e)[:60])
         if len(e2) < len(EV.get("e", [])): raise Estimate("官方的分割、減資清單變少了（%d → %d），個股資料先不換" % (len(EV["e"]), len(e2)))
-        EV = {"to": lm, "e": e2, "x": x2}; tw_put(site, "ev.json.gz", jgz(EV), "分割減資清單")
+        EV = {"to": lm, "e": e2, "x": x2, "full": sorted(SH)}; tw_put(site, "ev.json.gz", jgz(EV), "分割減資清單")
     msg = "台股 %d 檔股價、證交所 %d 年每月資料都放上網站了" % (len(codes), int(lm[:4]) - 2004)
     if not M: return msg
     # 6. 給 App 的個股資料
@@ -1101,13 +1164,14 @@ def h_twstk(it):
         for c, v in o.items(): byc.setdefault(c, {})[ym] = v
     ev, cnt = {}, {}
     for c, sd, rd, pre, ref in EV["e"]: ev.setdefault(c, []).append((sd, rd, pre, ref))
-    A = stk_build(pk, snap, L, M, lm, byc, ev, lambda c, u: raw.get(u, {}).get(c) or TP.get(u, {}).get(c), cnt, EV["x"])
+    A = stk_build(pk, snap, L, M, lm, byc, ev, lambda c, u: raw.get(u, {}).get(c) or TP.get(u, {}).get(c), cnt, EV["x"], SH)
     ok = [c for c in off if c in A]; blank = sum(1 for c in ok if not A[c]["r"] or A[c]["r"][-1] is None)
     if blank > len(ok) * 0.05: raise Estimate("算完有 %d／%d 檔沒有 %s 的報酬，網站先留原本的" % (blank, len(ok), lm))
     res = {"v": today.isoformat(), "last": lm, "model": {k: M[k] for k in M if k in ("src", "auc", "ver", "elt", "eltSrc")}, "a": A}
     gh_put("stk/hist.json", json.dumps(res, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), "個股評級資料 " + lm)
     msg += "；個股評級資料到 %s（%d 檔，%d 檔缺這個月）；分割減資核對 %d 次、改正 %d 次" % (lm, len(A), blank, cnt.get("chk", 0), cnt.get("chg", 0))
     if cnt.get("skip"): msg += "、恢復買賣那個月沒有月底成交價而無法核對 %d 次" % cnt["skip"]
+    if cnt.get("sn"): msg += "；上市時間短的 %d 檔逐月跟官方收盤價核對 %d 個月、改用官方 %d 個月" % (cnt["sn"], cnt["sc"], cnt["sg"])
     if nolist: msg += "；%d 檔沒抓到股價" % nolist
     if short: msg += "；證交所缺 " + "、".join(short)
     tw_put(site, "done.json", json.dumps({"sig": sig(), "last": lm, "msg": msg}, ensure_ascii=False).encode("utf-8"), "個股評級資料 " + lm)
