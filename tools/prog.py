@@ -13,7 +13,7 @@ import json, os, sys, time, csv, glob, io, re, shutil, zipfile, gzip, base64, da
 try: sys.stdout.reconfigure(errors="replace")
 except Exception: pass
 
-VERSION = "2026-12-26a"
+VERSION = "2026-12-26b"
 REPO = "casper1122-cyber/app-install"
 PAGES = "https://casper1122-cyber.github.io/app-install/"
 HOME = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "資產配置資料更新")
@@ -232,7 +232,8 @@ def h_fred(it):
             raise RuntimeError(t)
         p = os.path.join(CACHE, f)
         with open(p + ".tmp", "w", encoding="utf-8") as o: o.write("observation_date,value\n" + "".join("%s,%s\n" % (d, rows[d]) for d in sorted(rows)))
-        os.replace(p + ".tmp", p)
+        try: os.replace(p + ".tmp", p)
+        except OSError: shutil.copyfile(p + ".tmp", p); os.remove(p + ".tmp")   # 微軟商店版 Python 的資料夾被系統轉到別顆硬碟時，不能直接改名（WinError 17）
         msg.append("%s到 %s" % (name, max(rows)))
     return "、".join(msg)
 
