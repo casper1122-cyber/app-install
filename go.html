@@ -44,13 +44,25 @@
   function needSign() {   // 框裡開不起來：記住 6 小時（下次直接出登入卡），請使用者自己按
     if (done || entered) return; done = true;
     try { localStorage.setItem("embedFail", String(Date.now())); } catch (e) {}
-    document.getElementById("wg").onclick = direct; w.className = "sign"; document.getElementById("wg").focus({ preventScroll: true });
+    document.getElementById("wg").onclick = direct;
+    newSign(function () { w.className = "sign"; document.getElementById("wg").focus({ preventScroll: true }); });
+  }
+  // 定案的窗邊登入（第 53 版）：8 秒內沒好、或圖載不到，就用原本那張登入卡
+  function newSign(old) {
+    var off = 0, s = document.createElement("script"), T = setTimeout(back, 8000);
+    function back() { if (off) return; off = 1; clearTimeout(T); if (window.KZNEW) KZNEW.close(); if (!entered) old(); }
+    s.onerror = back; s.src = "firstrun/login.js";
+    s.onload = function () {
+      if (off || entered) return;
+      try { KZNEW_OPEN({ html: KZNEW_HTML, base: "firstrun/", mode: "login", login: direct, onFail: back, onShown: function () { off = 1; clearTimeout(T); } }); } catch (e) { back(); }
+    };
+    document.head.appendChild(s);
   }
   // 框載完了卻沒聽到 App 說 ready（多半是被導去 Google 登入頁、而登入頁不能放在框裡）
   f.addEventListener("load", function () { if (f.src) setTimeout(function () { if (!done) needSign(); }, 2500); });
   function direct() { if (entered) return; entered = true; done = true; location.replace(APP); }
   function reveal() {
-    if (entered) return; entered = true;
+    if (entered) return; entered = true; if (window.KZNEW) KZNEW.close();
     f.style.visibility = "visible"; f.style.opacity = 1;   // App 淡入蓋過夜景；淡完才拿掉底下的圖
     setTimeout(function () { w.remove(); }, 700);
   }
